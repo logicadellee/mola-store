@@ -1,14 +1,11 @@
-
 import 'package:flutter/material.dart';
+
 import '../services/api_service.dart';
 
 class EditProfileScreen extends StatefulWidget {
   final Map<String, dynamic> profile;
 
-  const EditProfileScreen({
-    super.key,
-    required this.profile,
-  });
+  const EditProfileScreen({super.key, required this.profile});
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -59,16 +56,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     setState(() => isSaving = true);
 
     try {
-      await ApiService.put(
-        '/profile',
-        {
-          'name': nameController.text.trim(),
-          'phone': phoneController.text.trim(),
-          'address': addressController.text.trim(),
-          'city': cityController.text.trim(),
-        },
-        withToken: true,
-      );
+      await ApiService.put('/profile', {
+        'name': nameController.text.trim(),
+        'phone': phoneController.text.trim(),
+        'address': addressController.text.trim(),
+        'city': cityController.text.trim(),
+      }, withToken: true);
 
       if (!mounted) return;
 
@@ -108,15 +101,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           prefixIcon: Icon(icon, color: purple),
           filled: true,
           fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
             borderSide: const BorderSide(color: Colors.black12),
           ),
         ),
-        validator: validator ??
+        validator:
+            validator ??
             (value) {
               if (value == null || value.trim().isEmpty) {
                 return '$label tidak boleh kosong';
@@ -147,11 +139,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 child: CircleAvatar(
                   radius: 42,
                   backgroundColor: Color(0xFFE9E0FA),
-                  child: Icon(
-                    Icons.person,
-                    size: 50,
-                    color: purple,
-                  ),
+                  child: Icon(Icons.person, size: 50, color: purple),
                 ),
               ),
               const SizedBox(height: 25),
@@ -197,11 +185,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 maxLines: 2,
               ),
 
-              buildInput(
-                'Kota',
-                cityController,
-                Icons.location_city_outlined,
-              ),
+              buildInput('Kota', cityController, Icons.location_city_outlined),
 
               const SizedBox(height: 10),
 
@@ -226,9 +210,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       )
                     : const Text(
                         'Simpan Perubahan',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                        ),
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
               ),
             ],

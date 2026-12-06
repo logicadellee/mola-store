@@ -1,5 +1,5 @@
-
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'api_service.dart';
 
 class AuthService {
@@ -45,11 +45,7 @@ class AuthService {
   // LOGOUT
   static Future<dynamic> logout() async {
     try {
-      final response = await ApiService.post(
-        '/logout',
-        {},
-        withToken: true,
-      );
+      final response = await ApiService.post('/logout', {}, withToken: true);
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('token');
