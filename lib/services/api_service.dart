@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -12,9 +11,7 @@ class ApiService {
   static const String apiKey = 'moL@-2026';
 
   // HEADER API
-  static Future<Map<String, String>> headers({
-    bool withToken = false,
-  }) async {
+  static Future<Map<String, String>> headers({bool withToken = false}) async {
     final result = <String, String>{
       'Accept': 'application/json',
       'Content-Type': 'application/json',
@@ -34,10 +31,7 @@ class ApiService {
   }
 
   // GET
-  static Future<dynamic> get(
-    String endpoint, {
-    bool withToken = false,
-  }) async {
+  static Future<dynamic> get(String endpoint, {bool withToken = false}) async {
     final response = await http.get(
       Uri.parse('$baseUrl$endpoint'),
       headers: await headers(withToken: withToken),
@@ -113,10 +107,7 @@ class ApiService {
         'avatar',
         await image.readAsBytes(),
         filename: image.name,
-        contentType: MediaType(
-          mimeParts[0],
-          mimeParts[1],
-        ),
+        contentType: MediaType(mimeParts[0], mimeParts[1]),
       ),
     );
 
@@ -128,23 +119,17 @@ class ApiService {
 
   // DELETE AVATAR
   static Future<dynamic> deleteAvatar() async {
-    return await delete(
-      '/profile/avatar',
-      withToken: true,
-    );
+    return await delete('/profile/avatar', withToken: true);
   }
 
   // RESPONSE HANDLER
   static dynamic _handleResponse(http.Response response) {
     if (response.body.isEmpty) {
-      if (response.statusCode >= 200 &&
-          response.statusCode < 300) {
+      if (response.statusCode >= 200 && response.statusCode < 300) {
         return {};
       }
 
-      throw Exception(
-        'Terjadi kesalahan: ${response.statusCode}',
-      );
+      throw Exception('Terjadi kesalahan: ${response.statusCode}');
     }
 
     dynamic body;
@@ -155,15 +140,14 @@ class ApiService {
       throw Exception('Respons server bukan JSON yang valid');
     }
 
-    if (response.statusCode >= 200 &&
-        response.statusCode < 300) {
+    if (response.statusCode >= 200 && response.statusCode < 300) {
       return body;
     }
 
     throw Exception(
       body is Map
           ? body['message']?.toString() ??
-              'Terjadi kesalahan: ${response.statusCode}'
+                'Terjadi kesalahan: ${response.statusCode}'
           : 'Terjadi kesalahan: ${response.statusCode}',
     );
   }

@@ -1,20 +1,19 @@
-
 import 'package:flutter/material.dart';
+
 import '../services/api_service.dart';
-import '../services/cart_service.dart';
 import 'cart_screen.dart';
+
+import 'package:provider/provider.dart';
+
+import '../viewmodels/cart_viewmodel.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final dynamic product;
 
-  const ProductDetailScreen({
-    super.key,
-    required this.product,
-  });
+  const ProductDetailScreen({super.key, required this.product});
 
   @override
-  State<ProductDetailScreen> createState() =>
-      _ProductDetailScreenState();
+  State<ProductDetailScreen> createState() => _ProductDetailScreenState();
 }
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
@@ -81,59 +80,48 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   Future<void> addToCart() async {
+    if (isAddingToCart) return;
+
     final product = detail ?? widget.product;
-
-    final id = int.tryParse(
-      '${product['id'] ?? product['product_id'] ?? ''}',
-    );
-
+    final id = int.tryParse('${product['id'] ?? product['product_id'] ?? ''}');
     final stock = int.tryParse('${product['stock'] ?? 0}') ?? 0;
 
-    if (id == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('ID produk tidak ditemukan'),
-          backgroundColor: Colors.red,
-        ),
-      );
+    if (id == null || id <= 0) {
+      showCartMessage('ID produk tidak valid', isError: true);
+      return;
+    }
+    if (stock <= 0) {
+      showCartMessage('Maaf, stok produk sedang habis', isError: true);
       return;
     }
 
-    if (stock <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Maaf, stok produk sedang habis'),
-          backgroundColor: Colors.orange,
-        ),
-      );
+    final cartViewModel = context.read<CartViewModel?>();
+    if (cartViewModel == null) {
+      showCartMessage('Keranjang belum tersedia', isError: true);
+      return;
+    }
+    if (cartViewModel.isBusy) {
+      showCartMessage('Keranjang sedang diproses. Coba lagi.', isError: true);
       return;
     }
 
     setState(() => isAddingToCart = true);
-
     try {
-      await CartService.addToCart(
+      final success = await cartViewModel.addToCart(
         productId: id,
         quantity: 1,
+        stock: stock,
       );
-
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Produk berhasil ditambahkan ke keranjang!'),
-          backgroundColor: Colors.green,
-        ),
+      showCartMessage(
+        success
+            ? 'Produk berhasil ditambahkan ke keranjang!'
+            : cartViewModel.actionError ?? 'Gagal menambahkan produk',
+        isError: !success,
       );
     } catch (e) {
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Gagal menambahkan produk: $e'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      showCartMessage('Gagal menambahkan produk: $e', isError: true);
     } finally {
       if (mounted) {
         setState(() => isAddingToCart = false);
@@ -141,19 +129,23 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     }
   }
 
+  void showCartMessage(String message, {bool isError = false}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: isError ? Colors.red : Colors.green,
+      ),
+    );
+  }
+
   String formatPrice(dynamic price) {
     final value = double.tryParse(price.toString()) ?? 0;
 
-    return 'Rp ${value.toStringAsFixed(0).replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (match) => '.',
-    )}';
+    return 'Rp ${value.toStringAsFixed(0).replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (match) => '.')}';
   }
 
   String? getImage() {
-    final image = detail?['image_url'] ??
-        detail?['image'] ??
-        detail?['photo'];
+    final image = detail?['image_url'] ?? detail?['image'] ?? detail?['photo'];
 
     if (image == null || image.toString().isEmpty) {
       return null;
@@ -173,10 +165,23 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   }
 
   void openCart() {
+    final cartViewModel = context.read<CartViewModel?>();
+    if (cartViewModel == null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const CartScreen()),
+      );
+      return;
+    }
+
+    cartViewModel.fetchCart();
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const CartScreen(),
+        builder: (_) => ChangeNotifierProvider.value(
+          value: cartViewModel,
+          child: const CartScreen(),
+        ),
       ),
     );
   }
@@ -184,11 +189,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final product = detail ?? widget.product;
+    final cartBusy = context.watch<CartViewModel?>()?.isBusy ?? false;
 
     final name = product['name']?.toString() ?? 'Nama Produk';
     final description =
-        product['description']?.toString() ??
-        'Tidak ada deskripsi produk.';
+        product['description']?.toString() ?? 'Tidak ada deskripsi produk.';
     final price = product['price'] ?? 0;
     final stock = int.tryParse('${product['stock'] ?? 0}') ?? 0;
 
@@ -209,126 +214,119 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ],
       ),
       body: isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: purple),
-            )
+          ? const Center(child: CircularProgressIndicator(color: purple))
           : errorMessage != null
-              ? Center(
-                  child: Padding(
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(errorMessage!, textAlign: TextAlign.center),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: fetchDetail,
+                      child: const Text('Coba Lagi'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: double.infinity,
+                    height: 300,
+                    color: Colors.white,
+                    child: imageUrl == null
+                        ? const Icon(
+                            Icons.shopping_bag_outlined,
+                            size: 100,
+                            color: Colors.grey,
+                          )
+                        : Image.network(
+                            imageUrl,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Icon(
+                                Icons.image_not_supported,
+                                size: 80,
+                                color: Colors.grey,
+                              );
+                            },
+                          ),
+                  ),
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.all(16),
                     padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
                     child: Column(
-                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          errorMessage!,
-                          textAlign: TextAlign.center,
+                          name,
+                          style: const TextStyle(
+                            fontSize: 23,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         const SizedBox(height: 12),
-                        ElevatedButton(
-                          onPressed: fetchDetail,
-                          child: const Text('Coba Lagi'),
+                        Text(
+                          formatPrice(price),
+                          style: const TextStyle(
+                            color: purple,
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Divider(height: 30),
+                        const Text(
+                          'Deskripsi Produk',
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          description,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Colors.black87,
+                            height: 1.5,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.inventory_2_outlined,
+                              color: purple,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              stock > 0
+                                  ? 'Stok tersedia: $stock'
+                                  : 'Stok habis',
+                              style: TextStyle(
+                                fontSize: 15,
+                                color: stock > 0 ? Colors.black87 : Colors.red,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
-                )
-              : SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: double.infinity,
-                        height: 300,
-                        color: Colors.white,
-                        child: imageUrl == null
-                            ? const Icon(
-                                Icons.shopping_bag_outlined,
-                                size: 100,
-                                color: Colors.grey,
-                              )
-                            : Image.network(
-                                imageUrl,
-                                fit: BoxFit.contain,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return const Icon(
-                                    Icons.image_not_supported,
-                                    size: 80,
-                                    color: Colors.grey,
-                                  );
-                                },
-                              ),
-                      ),
-                      Container(
-                        width: double.infinity,
-                        margin: const EdgeInsets.all(16),
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              name,
-                              style: const TextStyle(
-                                fontSize: 23,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              formatPrice(price),
-                              style: const TextStyle(
-                                color: purple,
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const Divider(height: 30),
-                            const Text(
-                              'Deskripsi Produk',
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              description,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: Colors.black87,
-                                height: 1.5,
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.inventory_2_outlined,
-                                  color: purple,
-                                ),
-                                const SizedBox(width: 10),
-                                Text(
-                                  stock > 0
-                                      ? 'Stok tersedia: $stock'
-                                      : 'Stok habis',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    color: stock > 0
-                                        ? Colors.black87
-                                        : Colors.red,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                ],
+              ),
+            ),
       bottomNavigationBar: !isLoading && errorMessage == null
           ? Container(
               padding: const EdgeInsets.all(16),
@@ -338,7 +336,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   width: double.infinity,
                   height: 50,
                   child: ElevatedButton.icon(
-                    onPressed: isAddingToCart || stock <= 0
+                    onPressed: isAddingToCart || cartBusy || stock <= 0
                         ? null
                         : addToCart,
                     icon: isAddingToCart
@@ -355,8 +353,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       isAddingToCart
                           ? 'Menambahkan...'
                           : stock <= 0
-                              ? 'Stok Habis'
-                              : 'Tambah ke Keranjang',
+                          ? 'Stok Habis'
+                          : 'Tambah ke Keranjang',
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: purple,

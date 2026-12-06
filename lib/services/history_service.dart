@@ -1,20 +1,17 @@
-
 import 'api_service.dart';
 
 class HistoryService {
-  // Mengambil seluruh riwayat aktivitas
+  // GET /histories
   static Future<dynamic> getHistories() async {
-    return await ApiService.get(
-      '/histories',
-      withToken: true,
-    );
+    return await ApiService.get('/histories', withToken: true);
   }
 
-  // Mengambil detail riwayat berdasarkan ID
+  // GET /histories/{id}
   static Future<dynamic> getHistoryDetail(int id) async {
-    return await ApiService.get(
-      '/histories/$id',
-      withToken: true,
-    );
+    if (id <= 0) {
+      throw ArgumentError('ID riwayat tidak valid');
+    }
+
+    return await ApiService.get('/histories/$id', withToken: true);
   }
 }

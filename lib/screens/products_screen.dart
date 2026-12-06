@@ -4,10 +4,9 @@ import 'package:provider/provider.dart';
 import '../models/product_model.dart';
 import '../viewmodels/product_viewmodel.dart';
 import '../widgets/product_card.dart';
-
+import '../viewmodels/cart_viewmodel.dart';
 import 'product_detail_screen.dart';
 import 'cart_screen.dart';
-import 'history_screen.dart';
 import 'profile_screen.dart';
 
 class ProductsScreen extends StatelessWidget {
@@ -15,8 +14,11 @@ class ProductsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => ProductViewModel()..initialize(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ProductViewModel()..initialize()),
+        ChangeNotifierProvider(create: (_) => CartViewModel()..fetchCart()),
+      ],
       child: const _ProductsView(),
     );
   }
@@ -44,25 +46,29 @@ class _ProductsViewState extends State<_ProductsView> {
 
   // MEMBUKA DETAIL PRODUK
   Future<void> openProductDetail(ProductModel product) async {
+    final cartViewModel = context.read<CartViewModel>();
+
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => ProductDetailScreen(
-          product: {
-            ...product.toJson(),
-            'id': product.id,
-            'image_url': product.imageUrl,
-            'category': {
-              'id': product.categoryId,
-              'name': product.categoryName,
+        builder: (_) => ChangeNotifierProvider.value(
+          value: cartViewModel,
+          child: ProductDetailScreen(
+            product: {
+              ...product.toJson(),
+              'id': product.id,
+              'image_url': product.imageUrl,
+              'category': {
+                'id': product.categoryId,
+                'name': product.categoryName,
+              },
             },
-          },
+          ),
         ),
       ),
     );
 
     if (!mounted) return;
-
     await context.read<ProductViewModel>().fetchProducts();
   }
 
@@ -440,8 +446,7 @@ class _ProductsViewState extends State<_ProductsView> {
 
     final List<Widget> pages = [
       buildProductPage(viewModel),
-      const CartScreen(),
-      const HistoryScreen(),
+      const CartScreen(embedded: true),
       const ProfileScreen(),
     ];
 
@@ -465,6 +470,10 @@ class _ProductsViewState extends State<_ProductsView> {
           setState(() {
             selectedIndex = index;
           });
+
+          if (index == 1) {
+            context.read<CartViewModel>().fetchCart();
+          }
         },
         selectedItemColor: purple,
         unselectedItemColor: Colors.grey,
@@ -482,8 +491,6 @@ class _ProductsViewState extends State<_ProductsView> {
             activeIcon: Icon(Icons.shopping_cart),
             label: 'Keranjang',
           ),
-
-          BottomNavigationBarItem(icon: Icon(Icons.history), label: 'Riwayat'),
 
           BottomNavigationBarItem(
             icon: Icon(Icons.person_outline),
