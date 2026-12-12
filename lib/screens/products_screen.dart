@@ -6,6 +6,7 @@ import '../viewmodels/product_viewmodel.dart';
 import '../widgets/product_card.dart';
 import '../viewmodels/cart_viewmodel.dart';
 import 'product_detail_screen.dart';
+import 'product_form_screen.dart';
 import 'cart_screen.dart';
 import 'profile_screen.dart';
 
@@ -44,32 +45,45 @@ class _ProductsViewState extends State<_ProductsView> {
     super.dispose();
   }
 
-  // MEMBUKA DETAIL PRODUK
   Future<void> openProductDetail(ProductModel product) async {
-    final cartViewModel = context.read<CartViewModel>();
-
-    await Navigator.push(
+    final cart = context.read<CartViewModel>();
+    final vm = context.read<ProductViewModel>();
+    final deleted = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (_) => ChangeNotifierProvider.value(
-          value: cartViewModel,
-          child: ProductDetailScreen(
-            product: {
-              ...product.toJson(),
-              'id': product.id,
-              'image_url': product.imageUrl,
-              'category': {
-                'id': product.categoryId,
-                'name': product.categoryName,
-              },
-            },
-          ),
+        builder: (_) => MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: cart),
+            ChangeNotifierProvider.value(value: vm),
+          ],
+          child: ProductDetailScreen(product: product),
         ),
       ),
     );
-
     if (!mounted) return;
-    await context.read<ProductViewModel>().fetchProducts();
+    if (deleted == true) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Produk berhasil dihapus')));
+    }
+  }
+
+  Future<void> openProductForm() async {
+    final vm = context.read<ProductViewModel>();
+    if (!vm.isAdmin || vm.isSaving) return;
+    final saved = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ChangeNotifierProvider.value(
+          value: vm,
+          child: const ProductFormScreen(),
+        ),
+      ),
+    );
+    if (!mounted || saved != true) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Produk berhasil ditambahkan')),
+    );
   }
 
   // MENJALANKAN PENCARIAN
@@ -243,6 +257,11 @@ class _ProductsViewState extends State<_ProductsView> {
 
           const SizedBox(height: 8),
 
+          if (viewModel.roleError != null)
+            TextButton(
+              onPressed: viewModel.fetchRole,
+              child: const Text('Role gagal dimuat — coba lagi'),
+            ),
           buildSearchBar(),
 
           const SizedBox(height: 12),
@@ -462,6 +481,15 @@ class _ProductsViewState extends State<_ProductsView> {
         ),
       ),
 
+      floatingActionButton: selectedIndex == 0 && viewModel.isAdmin
+          ? FloatingActionButton.extended(
+              onPressed: viewModel.isSaving ? null : openProductForm,
+              backgroundColor: purple,
+              foregroundColor: Colors.white,
+              icon: const Icon(Icons.add),
+              label: const Text('Tambah Produk'),
+            )
+          : null,
       body: IndexedStack(index: selectedIndex, children: pages),
 
       bottomNavigationBar: BottomNavigationBar(
