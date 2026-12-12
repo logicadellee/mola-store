@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
+=======
+
+>>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
 import '../services/auth_service.dart';
 import 'register_screen.dart';
 import 'products_screen.dart';
@@ -23,9 +27,13 @@ class _LoginScreenState extends State<LoginScreen> {
     if (emailController.text.trim().isEmpty ||
         passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
+<<<<<<< HEAD
         const SnackBar(
           content: Text('Email dan password wajib diisi'),
         ),
+=======
+        const SnackBar(content: Text('Email dan password wajib diisi')),
+>>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
       );
       return;
     }
@@ -49,18 +57,26 @@ class _LoginScreenState extends State<LoginScreen> {
 
       Navigator.pushReplacement(
         context,
+<<<<<<< HEAD
         MaterialPageRoute(
           builder: (context) => const ProductsScreen(),
         ),
+=======
+        MaterialPageRoute(builder: (context) => const ProductsScreen()),
+>>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
       );
     } catch (e) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
+<<<<<<< HEAD
           content: Text(
             e.toString().replaceFirst('Exception: ', ''),
           ),
+=======
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+>>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
           backgroundColor: Colors.red,
         ),
       );
@@ -74,9 +90,13 @@ class _LoginScreenState extends State<LoginScreen> {
   void openRegister() {
     Navigator.push(
       context,
+<<<<<<< HEAD
       MaterialPageRoute(
         builder: (context) => const RegisterScreen(),
       ),
+=======
+      MaterialPageRoute(builder: (context) => const RegisterScreen()),
+>>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
     );
   }
 
@@ -132,10 +152,14 @@ class _LoginScreenState extends State<LoginScreen> {
                 const Center(
                   child: Text(
                     'Belanja mudah, nyaman, dan terpercaya',
+<<<<<<< HEAD
                     style: TextStyle(
                       color: Colors.grey,
                       fontSize: 13,
                     ),
+=======
+                    style: TextStyle(color: Colors.grey, fontSize: 13),
+>>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
                   ),
                 ),
 
@@ -143,10 +167,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 const Text(
                   'Selamat Datang!',
+<<<<<<< HEAD
                   style: TextStyle(
                     fontSize: 25,
                     fontWeight: FontWeight.bold,
                   ),
+=======
+                  style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+>>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
                 ),
 
                 const SizedBox(height: 8),
@@ -231,9 +259,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     child: isLoading
+<<<<<<< HEAD
                         ? const CircularProgressIndicator(
                             color: Colors.white,
                           )
+=======
+                        ? const CircularProgressIndicator(color: Colors.white)
+>>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
                         : const Text(
                             'LOGIN',
                             style: TextStyle(
@@ -274,4 +306,8 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62

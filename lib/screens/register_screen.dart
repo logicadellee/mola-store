@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
+=======
+
+>>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
 import '../services/auth_service.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -25,9 +29,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
         phoneController.text.trim().isEmpty ||
         passwordController.text.isEmpty ||
         confirmPasswordController.text.isEmpty) {
+<<<<<<< HEAD
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Semua kolom wajib diisi')),
       );
+=======
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Semua kolom wajib diisi')));
+>>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
       return;
     }
 
@@ -59,9 +69,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } catch (e) {
       if (!mounted) return;
 
+<<<<<<< HEAD
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Registrasi gagal: $e')),
       );
+=======
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Registrasi gagal: $e')));
+>>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
     } finally {
       if (mounted) {
         setState(() => isLoading = false);
@@ -111,11 +126,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+<<<<<<< HEAD
                 const Icon(
                   Icons.person_add_alt_1,
                   size: 55,
                   color: purple,
                 ),
+=======
+                const Icon(Icons.person_add_alt_1, size: 55, color: purple),
+>>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
                 const SizedBox(height: 12),
                 const Text(
                   'Buat Akun MOLA STORE',
@@ -173,9 +192,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     labelText: 'Password',
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
+<<<<<<< HEAD
                       icon: Icon(showPassword
                           ? Icons.visibility_off
                           : Icons.visibility),
+=======
+                      icon: Icon(
+                        showPassword ? Icons.visibility_off : Icons.visibility,
+                      ),
+>>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
                       onPressed: () {
                         setState(() => showPassword = !showPassword);
                       },
@@ -192,9 +217,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     labelText: 'Konfirmasi Password',
                     prefixIcon: const Icon(Icons.lock_outline),
                     suffixIcon: IconButton(
+<<<<<<< HEAD
                       icon: Icon(showConfirmPassword
                           ? Icons.visibility_off
                           : Icons.visibility),
+=======
+                      icon: Icon(
+                        showConfirmPassword
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
+>>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
                       onPressed: () {
                         setState(() {
                           showConfirmPassword = !showConfirmPassword;
