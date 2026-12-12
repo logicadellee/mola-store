@@ -1,23 +1,13 @@
-<<<<<<< HEAD
-
 import 'package:flutter/material.dart';
-=======
-import 'package:flutter/material.dart';
-
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
 import '../services/api_service.dart';
 
 class EditProfileScreen extends StatefulWidget {
   final Map<String, dynamic> profile;
 
-<<<<<<< HEAD
   const EditProfileScreen({
     super.key,
     required this.profile,
   });
-=======
-  const EditProfileScreen({super.key, required this.profile});
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -68,7 +58,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     setState(() => isSaving = true);
 
     try {
-<<<<<<< HEAD
       await ApiService.put(
         '/profile',
         {
@@ -79,14 +68,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         },
         withToken: true,
       );
-=======
-      await ApiService.put('/profile', {
-        'name': nameController.text.trim(),
-        'phone': phoneController.text.trim(),
-        'address': addressController.text.trim(),
-        'city': cityController.text.trim(),
-      }, withToken: true);
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
 
       if (!mounted) return;
 
@@ -96,7 +77,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Gagal memperbarui profil: $e'),
+          content: Text(
+            'Gagal memperbarui profil: $e',
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -126,24 +109,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           prefixIcon: Icon(icon, color: purple),
           filled: true,
           fillColor: Colors.white,
-<<<<<<< HEAD
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-=======
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: Colors.black12),
+            borderSide: const BorderSide(
+              color: Colors.black12,
+            ),
           ),
         ),
-<<<<<<< HEAD
         validator: validator ??
-=======
-        validator:
-            validator ??
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
             (value) {
               if (value == null || value.trim().isEmpty) {
                 return '$label tidak boleh kosong';
@@ -174,15 +150,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 child: CircleAvatar(
                   radius: 42,
                   backgroundColor: Color(0xFFE9E0FA),
-<<<<<<< HEAD
                   child: Icon(
                     Icons.person,
                     size: 50,
                     color: purple,
                   ),
-=======
-                  child: Icon(Icons.person, size: 50, color: purple),
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
                 ),
               ),
               const SizedBox(height: 25),
@@ -228,15 +200,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 maxLines: 2,
               ),
 
-<<<<<<< HEAD
               buildInput(
                 'Kota',
                 cityController,
                 Icons.location_city_outlined,
               ),
-=======
-              buildInput('Kota', cityController, Icons.location_city_outlined),
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
 
               const SizedBox(height: 10),
 
@@ -261,13 +229,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       )
                     : const Text(
                         'Simpan Perubahan',
-<<<<<<< HEAD
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                         ),
-=======
-                        style: TextStyle(fontWeight: FontWeight.bold),
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
                       ),
               ),
             ],

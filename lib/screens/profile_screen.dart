@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-
-=======
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -10,11 +6,8 @@ import 'package:image_picker/image_picker.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import 'edit_profile_screen.dart';
-import 'login_screen.dart';
-<<<<<<< HEAD
-=======
 import 'history_screen.dart';
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
+import 'login_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -24,7 +17,10 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  static const Color purple = Color(0xFF7952D6);
+
   Map<String, dynamic>? profile;
+
   bool isLoading = true;
   bool isUploadingAvatar = false;
   bool isDeletingAvatar = false;
@@ -35,15 +31,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   final ImagePicker picker = ImagePicker();
 
-  static const Color purple = Color(0xFF7952D6);
-
   @override
   void initState() {
     super.initState();
     fetchProfile();
   }
 
-  // AMBIL DATA PROFIL
+  // MENGAMBIL DATA PROFIL
   Future<void> fetchProfile() async {
     if (mounted) {
       setState(() {
@@ -53,14 +47,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
 
     try {
-<<<<<<< HEAD
-      final response = await ApiService.get(
-        '/profile',
-        withToken: true,
-      );
-=======
       final response = await ApiService.get('/profile', withToken: true);
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
 
       dynamic data = response;
 
@@ -88,9 +75,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // AMBIL URL FOTO PROFIL
+  // MENGAMBIL URL FOTO PROFIL
   String? getAvatarUrl() {
-    final possibleKeys = [
+    const possibleKeys = [
       'avatar_url',
       'avatar',
       'profile_photo_url',
@@ -121,7 +108,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return null;
   }
 
-  // PILIH DAN UPLOAD FOTO
+  // MENGAMBIL NILAI DATA PROFIL
+  String getValue(String key) {
+    final value = profile?[key];
+
+    if (value == null || value.toString().isEmpty) {
+      return '-';
+    }
+
+    return value.toString();
+  }
+
+  // MEMILIH DAN MENGUNGGAH FOTO
   Future<void> pickAndUploadAvatar() async {
     try {
       final XFile? image = await picker.pickImage(
@@ -131,7 +129,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         maxHeight: 800,
       );
 
-      if (image == null) return;
+      if (image == null || !mounted) return;
 
       final bytes = await image.readAsBytes();
 
@@ -180,30 +178,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // HAPUS FOTO PROFIL
+  // MENGHAPUS FOTO PROFIL
   Future<void> deleteAvatar() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Hapus Foto Profil'),
-<<<<<<< HEAD
-        content: const Text(
-          'Apakah kamu yakin ingin menghapus foto profil?',
-        ),
-=======
         content: const Text('Apakah kamu yakin ingin menghapus foto profil?'),
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
         actions: [
           TextButton(
-            onPressed: () {
-              Navigator.pop(context, false);
-            },
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Batal'),
           ),
           ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context, true);
-            },
+            onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
@@ -262,45 +250,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final result = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-<<<<<<< HEAD
-        builder: (context) => EditProfileScreen(
-          profile: profile!,
-        ),
-=======
         builder: (context) => EditProfileScreen(profile: profile!),
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
       ),
     );
 
-    if (result == true) {
-      fetchProfile();
+    if (result == true && mounted) {
+      await fetchProfile();
     }
+  }
+
+  // MEMBUKA RIWAYAT AKTIVITAS
+  Future<void> openHistory() async {
+    if (isLoggingOut) return;
+
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (context) => const HistoryScreen()),
+    );
   }
 
   // LOGOUT
   Future<void> logout() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Konfirmasi Logout'),
-<<<<<<< HEAD
-        content: const Text(
-          'Apakah kamu yakin ingin keluar dari akun ini?',
-        ),
-=======
         content: const Text('Apakah kamu yakin ingin keluar dari akun ini?'),
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
         actions: [
           TextButton(
-            onPressed: () {
-              Navigator.pop(context, false);
-            },
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Batal'),
           ),
           ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context, true);
-            },
+            onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
@@ -329,13 +311,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     Navigator.pushAndRemoveUntil(
       context,
-<<<<<<< HEAD
-      MaterialPageRoute(
-        builder: (context) => const LoginScreen(),
-      ),
-=======
       MaterialPageRoute(builder: (context) => const LoginScreen()),
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
       (route) => false,
     );
 
@@ -349,17 +325,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       );
     }
-  }
-
-  // AMBIL NILAI PROFIL
-  String getValue(String key) {
-    final value = profile?[key];
-
-    if (value == null || value.toString().isEmpty) {
-      return '-';
-    }
-
-    return value.toString();
   }
 
   // TAMPILAN FOTO PROFIL
@@ -379,18 +344,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
       children: [
         CircleAvatar(
           radius: 52,
-          backgroundColor: purple.withValues(alpha: 0.1),
+          backgroundColor: purple.withValues(alpha: 0.12),
           backgroundImage: imageProvider,
           child: imageProvider == null
-<<<<<<< HEAD
-              ? const Icon(
-                  Icons.person,
-                  size: 58,
-                  color: purple,
-                )
-=======
               ? const Icon(Icons.person, size: 58, color: purple)
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
               : null,
         ),
         Material(
@@ -412,15 +369,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         color: Colors.white,
                       ),
                     )
-<<<<<<< HEAD
-                  : const Icon(
-                      Icons.camera_alt,
-                      size: 19,
-                      color: Colors.white,
-                    ),
-=======
                   : const Icon(Icons.camera_alt, size: 19, color: Colors.white),
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
             ),
           ),
         ),
@@ -429,15 +378,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   // ITEM INFORMASI PROFIL
-<<<<<<< HEAD
-  Widget buildProfileItem(
-    IconData icon,
-    String title,
-    String value,
-  ) {
-=======
   Widget buildProfileItem(IconData icon, String title, String value) {
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
     return Card(
       elevation: 0,
       color: Colors.white,
@@ -446,14 +387,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         leading: Icon(icon, color: purple),
         title: Text(
           title,
-<<<<<<< HEAD
-          style: const TextStyle(
-            fontSize: 13,
-            color: Colors.grey,
-          ),
-=======
           style: const TextStyle(fontSize: 13, color: Colors.grey),
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
         ),
         subtitle: Text(
           value,
@@ -467,226 +401,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  // TAMPILAN UTAMA
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F6FC),
+      appBar: AppBar(
+        title: const Text('Profil Saya'),
+        backgroundColor: const Color(0xFFF8F6FC),
+        foregroundColor: purple,
+        elevation: 0,
+      ),
       body: isLoading
-<<<<<<< HEAD
-          ? const Center(
-              child: CircularProgressIndicator(
-                color: purple,
-              ),
-            )
-          : errorMessage != null
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.error_outline,
-                          color: Colors.red,
-                          size: 45,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          errorMessage!,
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 15),
-                        ElevatedButton(
-                          onPressed: fetchProfile,
-                          child: const Text('Coba Lagi'),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              : RefreshIndicator(
-                  onRefresh: fetchProfile,
-                  child: ListView(
-                    padding: const EdgeInsets.all(20),
-                    children: [
-                      const SizedBox(height: 15),
-
-                      Center(
-                        child: buildAvatar(),
-                      ),
-
-                      const SizedBox(height: 10),
-
-                      const Center(
-                        child: Text(
-                          'Ketuk ikon kamera untuk mengganti foto',
-                          style: TextStyle(
-                            color: Colors.grey,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 15),
-
-                      Center(
-                        child: Text(
-                          getValue('name'),
-                          style: const TextStyle(
-                            fontSize: 21,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 5),
-
-                      Center(
-                        child: Text(
-                          getValue('email'),
-                          style: const TextStyle(
-                            color: Colors.grey,
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 25),
-
-                      const Text(
-                        'Informasi Akun',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      buildProfileItem(
-                        Icons.person_outline,
-                        'Nama Lengkap',
-                        getValue('name'),
-                      ),
-
-                      buildProfileItem(
-                        Icons.email_outlined,
-                        'Email',
-                        getValue('email'),
-                      ),
-
-                      buildProfileItem(
-                        Icons.phone_outlined,
-                        'Nomor HP',
-                        getValue('phone'),
-                      ),
-
-                      buildProfileItem(
-                        Icons.location_on_outlined,
-                        'Alamat',
-                        getValue('address'),
-                      ),
-
-                      buildProfileItem(
-                        Icons.location_city_outlined,
-                        'Kota',
-                        getValue('city'),
-                      ),
-
-                      const SizedBox(height: 15),
-
-                      ElevatedButton.icon(
-                        onPressed: openEditProfile,
-                        icon: const Icon(Icons.edit),
-                        label: const Text('Edit Profile'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: purple,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.all(15),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 10),
-
-                      OutlinedButton.icon(
-                        onPressed: getAvatarUrl() != null &&
-                                !isDeletingAvatar &&
-                                !isUploadingAvatar
-                            ? deleteAvatar
-                            : null,
-                        icon: isDeletingAvatar
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.red,
-                                ),
-                              )
-                            : const Icon(Icons.delete_outline),
-                        label: Text(
-                          isDeletingAvatar
-                              ? 'Menghapus Foto...'
-                              : 'Hapus Foto Profil',
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.red,
-                          padding: const EdgeInsets.all(14),
-                        ),
-                      ),
-
-                      const SizedBox(height: 10),
-
-                      OutlinedButton.icon(
-                        onPressed: fetchProfile,
-                        icon: const Icon(Icons.refresh),
-                        label: const Text('Muat Ulang Profil'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: purple,
-                          padding: const EdgeInsets.all(14),
-                        ),
-                      ),
-
-                      const SizedBox(height: 25),
-
-                      // TOMBOL LOGOUT
-                      OutlinedButton.icon(
-                        onPressed: isLoggingOut ? null : logout,
-                        icon: isLoggingOut
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.red,
-                                ),
-                              )
-                            : const Icon(Icons.logout),
-                        label: Text(
-                          isLoggingOut
-                              ? 'Sedang Logout...'
-                              : 'Logout',
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.red,
-                          side: const BorderSide(color: Colors.red),
-                          padding: const EdgeInsets.all(15),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(height: 20),
-                    ],
-                  ),
-                ),
-    );
-  }
-}
-=======
           ? const Center(child: CircularProgressIndicator(color: purple))
           : errorMessage != null
           ? Center(
@@ -847,17 +573,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 25),
+                  const SizedBox(height: 10),
 
                   OutlinedButton.icon(
-                    onPressed: isLoggingOut
-                        ? null
-                        : () => Navigator.push<void>(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (_) => const HistoryScreen(),
-                            ),
-                          ),
+                    onPressed: isLoggingOut ? null : openHistory,
                     icon: const Icon(Icons.history),
                     label: const Text('Riwayat Aktivitas'),
                     style: OutlinedButton.styleFrom(
@@ -868,7 +587,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   const SizedBox(height: 10),
 
-                  // TOMBOL LOGOUT
                   OutlinedButton.icon(
                     onPressed: isLoggingOut ? null : logout,
                     icon: isLoggingOut
@@ -899,4 +617,3 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 }
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62

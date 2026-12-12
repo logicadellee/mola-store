@@ -1,176 +1,14 @@
-<<<<<<< HEAD
-
-import 'package:flutter/material.dart';
-import '../services/api_service.dart';
-import 'product_detail_screen.dart';
-import 'cart_screen.dart';
-import 'history_screen.dart';
-import 'profile_screen.dart';
-
-class ProductsScreen extends StatefulWidget {
-  const ProductsScreen({super.key});
-
-  @override
-  State<ProductsScreen> createState() => _ProductsScreenState();
-}
-
-class _ProductsScreenState extends State<ProductsScreen> {
-  List<dynamic> products = [];
-  bool isLoading = true;
-  String? errorMessage;
-  int selectedIndex = 0;
-
-  static const Color purple = Color(0xFF7952D6);
-
-  @override
-  void initState() {
-    super.initState();
-    fetchProducts();
-  }
-
-  Future<void> fetchProducts() async {
-    setState(() {
-      isLoading = true;
-      errorMessage = null;
-    });
-
-    try {
-      final response = await ApiService.get('/products');
-
-      List<dynamic> result = [];
-
-      if (response is List) {
-        result = response;
-      } else if (response is Map) {
-        final data = response['data'];
-
-        if (data is List) {
-          result = data;
-        } else if (data is Map) {
-          if (data['data'] is List) {
-            result = data['data'];
-          } else if (data['products'] is List) {
-            result = data['products'];
-          }
-        } else if (response['products'] is List) {
-          result = response['products'];
-        }
-      }
-
-      if (!mounted) return;
-
-      setState(() {
-        products = result;
-        isLoading = false;
-      });
-    } catch (e) {
-      if (!mounted) return;
-
-      setState(() {
-        errorMessage = e.toString();
-        isLoading = false;
-      });
-    }
-  }
-
-  String formatPrice(dynamic price) {
-    final value = double.tryParse(price?.toString() ?? '0') ?? 0;
-
-    return 'Rp ${value.toStringAsFixed(0).replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (match) => '.',
-    )}';
-  }
-
-  // MENCOCOKKAN GAMBAR BERDASARKAN DATA PRODUK
-  String? getLocalImage(dynamic product) {
-    if (product is! Map) return null;
-
-    final searchText = [
-      product['name'],
-      product['description'],
-      product['category'],
-      product['brand'],
-    ].map((value) {
-      if (value is Map) {
-        return value.values.join(' ');
-      }
-      return value?.toString() ?? '';
-    }).join(' ').toLowerCase();
-
-    // ASUS
-    if (searchText.contains('asus')) {
-      return 'assets/images/asus.jpeg';
-    }
-
-    // BLOUSE WANITA
-    if (searchText.contains('blouse')) {
-      return 'assets/images/blousewanita.jpeg';
-    }
-
-    // JAKET HOODIE
-    if (searchText.contains('hoodie') ||
-        searchText.contains('jaket')) {
-      return 'assets/images/jakethoodie.jpeg';
-    }
-
-    // KEMEJA PRIA
-    if (searchText.contains('kemeja')) {
-      return 'assets/images/kemejapria.jpeg';
-    }
-
-    // LENOVO
-    if (searchText.contains('lenovo')) {
-      return 'assets/images/lenovo.jpeg';
-    }
-
-    // SAMSUNG
-    if (searchText.contains('samsung')) {
-      return 'assets/images/samsung.jpeg';
-    }
-
-    // SEPATU
-    if (searchText.contains('sepatu')) {
-      return 'assets/images/sepatu.jpeg';
-    }
-
-    // SMART TV
-    if (searchText.contains('smart tv') ||
-        searchText.contains('smarttv') ||
-        searchText.contains('televisi')) {
-      return 'assets/images/smarttv.jpeg';
-    }
-
-    // TAS
-    if (searchText.contains('tas')) {
-      return 'assets/images/tas.jpeg';
-    }
-
-    // XIAOMI
-    if (searchText.contains('xiaomi') ||
-        searchText.contains('xiomi')) {
-      return 'assets/images/xiomi.jpeg';
-    }
-
-    return null;
-  }
-
-  void openProductDetail(dynamic product) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => ProductDetailScreen(
-          product: product,
-=======
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/product_model.dart';
 import '../viewmodels/product_viewmodel.dart';
-import '../widgets/product_card.dart';
 import '../viewmodels/cart_viewmodel.dart';
+import '../widgets/product_card.dart';
+
 import 'product_detail_screen.dart';
 import 'cart_screen.dart';
+import 'history_screen.dart';
 import 'profile_screen.dart';
 
 class ProductsScreen extends StatelessWidget {
@@ -208,7 +46,6 @@ class _ProductsViewState extends State<_ProductsView> {
     super.dispose();
   }
 
-  // MEMBUKA DETAIL PRODUK
   Future<void> openProductDetail(ProductModel product) async {
     final cartViewModel = context.read<CartViewModel>();
 
@@ -233,17 +70,16 @@ class _ProductsViewState extends State<_ProductsView> {
     );
 
     if (!mounted) return;
+
     await context.read<ProductViewModel>().fetchProducts();
   }
 
-  // MENJALANKAN PENCARIAN
   void searchProduct() {
     FocusScope.of(context).unfocus();
 
     context.read<ProductViewModel>().searchProducts(_searchController.text);
   }
 
-  // RESET FILTER
   void resetFilters() {
     _searchController.clear();
 
@@ -252,7 +88,6 @@ class _ProductsViewState extends State<_ProductsView> {
     context.read<ProductViewModel>().resetFilters();
   }
 
-  // DIALOG FILTER HARGA
   Future<void> showPriceFilter() async {
     final viewModel = context.read<ProductViewModel>();
 
@@ -285,7 +120,6 @@ class _ProductsViewState extends State<_ProductsView> {
     }
   }
 
-  // SEARCH BAR
   Widget buildSearchBar() {
     return TextField(
       controller: _searchController,
@@ -308,58 +142,11 @@ class _ProductsViewState extends State<_ProductsView> {
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide.none,
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
         ),
       ),
     );
   }
 
-<<<<<<< HEAD
-  void onItemTapped(int index) {
-    setState(() {
-      selectedIndex = index;
-    });
-  }
-
-  Widget buildProductImage(String? imagePath) {
-    if (imagePath == null) {
-      return Container(
-        width: double.infinity,
-        color: const Color(0xFFF1EDF8),
-        child: const Icon(
-          Icons.shopping_bag_outlined,
-          size: 65,
-          color: Colors.grey,
-        ),
-      );
-    }
-
-    return Image.asset(
-      imagePath,
-      width: double.infinity,
-      fit: BoxFit.contain,
-      errorBuilder: (context, error, stackTrace) {
-        return Container(
-          width: double.infinity,
-          color: const Color(0xFFF1EDF8),
-          child: const Icon(
-            Icons.image_not_supported_outlined,
-            size: 55,
-            color: Colors.grey,
-          ),
-        );
-      },
-    );
-  }
-
-  Widget buildProductPage() {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(15, 15, 15, 5),
-          child: Row(
-=======
-  // FILTER KATEGORI
   Widget buildCategoryFilter(ProductViewModel viewModel) {
     if (viewModel.isLoadingCategories) {
       return const Padding(
@@ -394,6 +181,7 @@ class _ProductsViewState extends State<_ProductsView> {
             child: ChoiceChip(
               label: const Text('Semua'),
               selected: viewModel.selectedCategoryId == null,
+              selectedColor: purple.withAlpha(35),
               onSelected: (_) async {
                 await viewModel.selectCategory(null);
 
@@ -401,10 +189,8 @@ class _ProductsViewState extends State<_ProductsView> {
                   _searchController.text = viewModel.keyword;
                 }
               },
-              selectedColor: purple.withAlpha(35),
             ),
           ),
-
           ...viewModel.categories.map((category) {
             return Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -427,7 +213,6 @@ class _ProductsViewState extends State<_ProductsView> {
     );
   }
 
-  // HEADER PRODUK DAN FILTER
   Widget buildProductHeader(ProductViewModel viewModel) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(15, 15, 15, 5),
@@ -435,166 +220,13 @@ class _ProductsViewState extends State<_ProductsView> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
             children: [
               const Expanded(
                 child: Text(
                   'Daftar Produk',
-<<<<<<< HEAD
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              IconButton(
-                onPressed: fetchProducts,
-                icon: const Icon(Icons.refresh),
-                color: purple,
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: isLoading
-              ? const Center(
-                  child: CircularProgressIndicator(
-                    color: purple,
-                  ),
-                )
-              : errorMessage != null
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(
-                            Icons.error_outline,
-                            size: 55,
-                            color: Colors.red,
-                          ),
-                          const SizedBox(height: 12),
-                          const Text('Gagal mengambil produk'),
-                          Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Text(
-                              errorMessage!,
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                          ElevatedButton(
-                            onPressed: fetchProducts,
-                            child: const Text('Coba Lagi'),
-                          ),
-                        ],
-                      ),
-                    )
-                  : products.isEmpty
-                      ? const Center(
-                          child: Text('Belum ada produk tersedia'),
-                        )
-                      : RefreshIndicator(
-                          onRefresh: fetchProducts,
-                          child: GridView.builder(
-                            padding: const EdgeInsets.all(15),
-                            itemCount: products.length,
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              crossAxisSpacing: 14,
-                              mainAxisSpacing: 14,
-                              childAspectRatio: 0.68,
-                            ),
-                            itemBuilder: (context, index) {
-                              final product = products[index];
-
-                              final name =
-                                  product['name']?.toString() ??
-                                      'Nama Produk';
-
-                              final price = product['price'] ?? 0;
-                              final stock = product['stock'] ?? 0;
-
-                              final imagePath =
-                                  getLocalImage(product);
-
-                              return Card(
-                                color: Colors.white,
-                                elevation: 2,
-                                clipBehavior: Clip.antiAlias,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(15),
-                                ),
-                                child: InkWell(
-                                  onTap: () =>
-                                      openProductDetail(product),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        child: SizedBox(
-                                          width: double.infinity,
-                                          child: buildProductImage(
-                                            imagePath,
-                                          ),
-                                        ),
-                                      ),
-                                      Padding(
-                                        padding: const EdgeInsets.all(10),
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              name,
-                                              maxLines: 2,
-                                              overflow:
-                                                  TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 14,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 7),
-                                            Text(
-                                              formatPrice(price),
-                                              style: const TextStyle(
-                                                color: purple,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 5),
-                                            Text(
-                                              'Stok: $stock',
-                                              style: const TextStyle(
-                                                color: Colors.grey,
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 5),
-                                            const Text(
-                                              'Lihat Detail →',
-                                              style: TextStyle(
-                                                color: purple,
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-=======
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
               ),
-
               IconButton(
                 tooltip: 'Refresh',
                 onPressed: viewModel.isLoading ? null : viewModel.refresh,
@@ -602,15 +234,10 @@ class _ProductsViewState extends State<_ProductsView> {
               ),
             ],
           ),
-
           const SizedBox(height: 8),
-
           buildSearchBar(),
-
           const SizedBox(height: 12),
-
           buildCategoryFilter(viewModel),
-
           Row(
             children: [
               OutlinedButton.icon(
@@ -622,14 +249,11 @@ class _ProductsViewState extends State<_ProductsView> {
                       : 'Filter Harga',
                 ),
               ),
-
               const Spacer(),
-
               if (viewModel.hasFilter)
                 TextButton(onPressed: resetFilters, child: const Text('Reset')),
             ],
           ),
-
           if (!viewModel.isLoading && viewModel.errorMessage == null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
@@ -643,7 +267,6 @@ class _ProductsViewState extends State<_ProductsView> {
     );
   }
 
-  // TAMPILAN ERROR
   Widget buildError(ProductViewModel viewModel) {
     return Center(
       child: Padding(
@@ -652,16 +275,12 @@ class _ProductsViewState extends State<_ProductsView> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.error_outline, color: Colors.red, size: 55),
-
             const SizedBox(height: 12),
-
             Text(
               viewModel.errorMessage ?? 'Terjadi kesalahan',
               textAlign: TextAlign.center,
             ),
-
             const SizedBox(height: 15),
-
             ElevatedButton.icon(
               onPressed: searchProduct,
               icon: const Icon(Icons.refresh),
@@ -673,29 +292,23 @@ class _ProductsViewState extends State<_ProductsView> {
     );
   }
 
-  // TAMPILAN JIKA PRODUK KOSONG
   Widget buildEmpty(ProductViewModel viewModel) {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.inventory_2_outlined, size: 65, color: Colors.grey),
-
           const SizedBox(height: 12),
-
           const Text(
             'Produk tidak ditemukan',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
-
           const SizedBox(height: 8),
-
           const Text(
             'Coba gunakan kata kunci atau filter lain.',
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.grey, fontSize: 12),
           ),
-
           if (viewModel.hasFilter)
             TextButton(
               onPressed: resetFilters,
@@ -706,7 +319,6 @@ class _ProductsViewState extends State<_ProductsView> {
     );
   }
 
-  // TOMBOL PAGINATION
   Widget buildLoadMore(ProductViewModel viewModel) {
     if (viewModel.isLoadingMore) {
       return const Padding(
@@ -732,7 +344,6 @@ class _ProductsViewState extends State<_ProductsView> {
                 style: const TextStyle(color: Colors.red, fontSize: 12),
               ),
             ),
-
           OutlinedButton.icon(
             onPressed: viewModel.loadMore,
             icon: const Icon(Icons.expand_more),
@@ -747,7 +358,6 @@ class _ProductsViewState extends State<_ProductsView> {
     );
   }
 
-  // GRID PRODUK
   Widget buildProductGrid(ProductViewModel viewModel) {
     return RefreshIndicator(
       onRefresh: viewModel.refresh,
@@ -776,19 +386,16 @@ class _ProductsViewState extends State<_ProductsView> {
               }, childCount: viewModel.products.length),
             ),
           ),
-
           SliverToBoxAdapter(child: buildLoadMore(viewModel)),
         ],
       ),
     );
   }
 
-  // HALAMAN PRODUK
   Widget buildProductPage(ProductViewModel viewModel) {
     return Column(
       children: [
         buildProductHeader(viewModel),
-
         Expanded(
           child: viewModel.isLoading
               ? const Center(child: CircularProgressIndicator(color: purple))
@@ -797,7 +404,6 @@ class _ProductsViewState extends State<_ProductsView> {
               : viewModel.products.isEmpty
               ? buildEmpty(viewModel)
               : buildProductGrid(viewModel),
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
         ),
       ],
     );
@@ -805,27 +411,17 @@ class _ProductsViewState extends State<_ProductsView> {
 
   @override
   Widget build(BuildContext context) {
-<<<<<<< HEAD
-    final List<Widget> pages = [
-      buildProductPage(),
-      const CartScreen(),
-      const HistoryScreen(),
-=======
     final viewModel = context.watch<ProductViewModel>();
 
     final List<Widget> pages = [
       buildProductPage(viewModel),
       const CartScreen(embedded: true),
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
+      const HistoryScreen(),
       const ProfileScreen(),
     ];
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F6FC),
-<<<<<<< HEAD
-=======
-
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
       appBar: AppBar(
         backgroundColor: purple,
         foregroundColor: Colors.white,
@@ -834,18 +430,7 @@ class _ProductsViewState extends State<_ProductsView> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-<<<<<<< HEAD
-      body: IndexedStack(
-        index: selectedIndex,
-        children: pages,
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: selectedIndex,
-        onTap: onItemTapped,
-=======
-
       body: IndexedStack(index: selectedIndex, children: pages),
-
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
         onTap: (index) {
@@ -857,7 +442,6 @@ class _ProductsViewState extends State<_ProductsView> {
             context.read<CartViewModel>().fetchCart();
           }
         },
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
         selectedItemColor: purple,
         unselectedItemColor: Colors.grey,
         backgroundColor: Colors.white,
@@ -868,24 +452,16 @@ class _ProductsViewState extends State<_ProductsView> {
             activeIcon: Icon(Icons.storefront),
             label: 'Produk',
           ),
-<<<<<<< HEAD
-=======
-
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
           BottomNavigationBarItem(
             icon: Icon(Icons.shopping_cart_outlined),
             activeIcon: Icon(Icons.shopping_cart),
             label: 'Keranjang',
           ),
-<<<<<<< HEAD
           BottomNavigationBarItem(
             icon: Icon(Icons.history),
             activeIcon: Icon(Icons.history),
             label: 'Riwayat',
           ),
-=======
-
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
           BottomNavigationBarItem(
             icon: Icon(Icons.person_outline),
             activeIcon: Icon(Icons.person),
@@ -896,10 +472,7 @@ class _ProductsViewState extends State<_ProductsView> {
     );
   }
 }
-<<<<<<< HEAD
-=======
 
-// DIALOG FILTER HARGA
 class _PriceFilterDialog extends StatefulWidget {
   final double? minPrice;
   final double? maxPrice;
@@ -955,17 +528,20 @@ class _PriceFilterDialogState extends State<_PriceFilterDialog> {
       return;
     }
 
-    Navigator.pop(context, <String, double?>{
-      'min': double.tryParse(_minController.text.trim()),
-      'max': double.tryParse(_maxController.text.trim()),
-    });
+    final min = double.tryParse(_minController.text.trim());
+    final max = double.tryParse(_maxController.text.trim());
+
+    if (min != null && max != null && max < min) {
+      return;
+    }
+
+    Navigator.pop(context, <String, double?>{'min': min, 'max': max});
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Filter Harga'),
-
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -982,9 +558,7 @@ class _PriceFilterDialogState extends State<_PriceFilterDialog> {
                   border: OutlineInputBorder(),
                 ),
               ),
-
               const SizedBox(height: 15),
-
               TextFormField(
                 controller: _maxController,
                 keyboardType: TextInputType.number,
@@ -994,7 +568,6 @@ class _PriceFilterDialogState extends State<_PriceFilterDialog> {
                   if (error != null) return error;
 
                   final min = double.tryParse(_minController.text.trim());
-
                   final max = double.tryParse(value?.trim() ?? '');
 
                   if (min != null && max != null && max < min) {
@@ -1013,7 +586,6 @@ class _PriceFilterDialogState extends State<_PriceFilterDialog> {
           ),
         ),
       ),
-
       actions: [
         TextButton(
           onPressed: () {
@@ -1021,17 +593,14 @@ class _PriceFilterDialogState extends State<_PriceFilterDialog> {
           },
           child: const Text('Reset'),
         ),
-
         TextButton(
           onPressed: () {
             Navigator.pop(context);
           },
           child: const Text('Batal'),
         ),
-
         ElevatedButton(onPressed: applyFilter, child: const Text('Terapkan')),
       ],
     );
   }
 }
->>>>>>> 1a2d9f208b2c78ca2ce97b8a9a6db59945973a62
