@@ -3,11 +3,13 @@ import 'package:provider/provider.dart';
 
 import '../models/product_model.dart';
 import '../viewmodels/product_viewmodel.dart';
-import '../widgets/product_card.dart';
 import '../viewmodels/cart_viewmodel.dart';
+import '../widgets/product_card.dart';
+
 import 'product_detail_screen.dart';
 import 'product_form_screen.dart';
 import 'cart_screen.dart';
+import 'history_screen.dart';
 import 'profile_screen.dart';
 
 class ProductsScreen extends StatelessWidget {
@@ -86,14 +88,12 @@ class _ProductsViewState extends State<_ProductsView> {
     );
   }
 
-  // MENJALANKAN PENCARIAN
   void searchProduct() {
     FocusScope.of(context).unfocus();
 
     context.read<ProductViewModel>().searchProducts(_searchController.text);
   }
 
-  // RESET FILTER
   void resetFilters() {
     _searchController.clear();
 
@@ -102,7 +102,6 @@ class _ProductsViewState extends State<_ProductsView> {
     context.read<ProductViewModel>().resetFilters();
   }
 
-  // DIALOG FILTER HARGA
   Future<void> showPriceFilter() async {
     final viewModel = context.read<ProductViewModel>();
 
@@ -135,7 +134,6 @@ class _ProductsViewState extends State<_ProductsView> {
     }
   }
 
-  // SEARCH BAR
   Widget buildSearchBar() {
     return TextField(
       controller: _searchController,
@@ -163,7 +161,6 @@ class _ProductsViewState extends State<_ProductsView> {
     );
   }
 
-  // FILTER KATEGORI
   Widget buildCategoryFilter(ProductViewModel viewModel) {
     if (viewModel.isLoadingCategories) {
       return const Padding(
@@ -198,6 +195,7 @@ class _ProductsViewState extends State<_ProductsView> {
             child: ChoiceChip(
               label: const Text('Semua'),
               selected: viewModel.selectedCategoryId == null,
+              selectedColor: purple.withAlpha(35),
               onSelected: (_) async {
                 await viewModel.selectCategory(null);
 
@@ -205,10 +203,8 @@ class _ProductsViewState extends State<_ProductsView> {
                   _searchController.text = viewModel.keyword;
                 }
               },
-              selectedColor: purple.withAlpha(35),
             ),
           ),
-
           ...viewModel.categories.map((category) {
             return Padding(
               padding: const EdgeInsets.only(right: 8),
@@ -231,7 +227,6 @@ class _ProductsViewState extends State<_ProductsView> {
     );
   }
 
-  // HEADER PRODUK DAN FILTER
   Widget buildProductHeader(ProductViewModel viewModel) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(15, 15, 15, 5),
@@ -246,7 +241,6 @@ class _ProductsViewState extends State<_ProductsView> {
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 ),
               ),
-
               IconButton(
                 tooltip: 'Refresh',
                 onPressed: viewModel.isLoading ? null : viewModel.refresh,
@@ -254,7 +248,6 @@ class _ProductsViewState extends State<_ProductsView> {
               ),
             ],
           ),
-
           const SizedBox(height: 8),
 
           if (viewModel.roleError != null)
@@ -263,11 +256,8 @@ class _ProductsViewState extends State<_ProductsView> {
               child: const Text('Role gagal dimuat — coba lagi'),
             ),
           buildSearchBar(),
-
           const SizedBox(height: 12),
-
           buildCategoryFilter(viewModel),
-
           Row(
             children: [
               OutlinedButton.icon(
@@ -279,14 +269,11 @@ class _ProductsViewState extends State<_ProductsView> {
                       : 'Filter Harga',
                 ),
               ),
-
               const Spacer(),
-
               if (viewModel.hasFilter)
                 TextButton(onPressed: resetFilters, child: const Text('Reset')),
             ],
           ),
-
           if (!viewModel.isLoading && viewModel.errorMessage == null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
@@ -300,7 +287,6 @@ class _ProductsViewState extends State<_ProductsView> {
     );
   }
 
-  // TAMPILAN ERROR
   Widget buildError(ProductViewModel viewModel) {
     return Center(
       child: Padding(
@@ -309,16 +295,12 @@ class _ProductsViewState extends State<_ProductsView> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.error_outline, color: Colors.red, size: 55),
-
             const SizedBox(height: 12),
-
             Text(
               viewModel.errorMessage ?? 'Terjadi kesalahan',
               textAlign: TextAlign.center,
             ),
-
             const SizedBox(height: 15),
-
             ElevatedButton.icon(
               onPressed: searchProduct,
               icon: const Icon(Icons.refresh),
@@ -330,29 +312,23 @@ class _ProductsViewState extends State<_ProductsView> {
     );
   }
 
-  // TAMPILAN JIKA PRODUK KOSONG
   Widget buildEmpty(ProductViewModel viewModel) {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           const Icon(Icons.inventory_2_outlined, size: 65, color: Colors.grey),
-
           const SizedBox(height: 12),
-
           const Text(
             'Produk tidak ditemukan',
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
-
           const SizedBox(height: 8),
-
           const Text(
             'Coba gunakan kata kunci atau filter lain.',
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.grey, fontSize: 12),
           ),
-
           if (viewModel.hasFilter)
             TextButton(
               onPressed: resetFilters,
@@ -363,7 +339,6 @@ class _ProductsViewState extends State<_ProductsView> {
     );
   }
 
-  // TOMBOL PAGINATION
   Widget buildLoadMore(ProductViewModel viewModel) {
     if (viewModel.isLoadingMore) {
       return const Padding(
@@ -389,7 +364,6 @@ class _ProductsViewState extends State<_ProductsView> {
                 style: const TextStyle(color: Colors.red, fontSize: 12),
               ),
             ),
-
           OutlinedButton.icon(
             onPressed: viewModel.loadMore,
             icon: const Icon(Icons.expand_more),
@@ -404,7 +378,6 @@ class _ProductsViewState extends State<_ProductsView> {
     );
   }
 
-  // GRID PRODUK
   Widget buildProductGrid(ProductViewModel viewModel) {
     return RefreshIndicator(
       onRefresh: viewModel.refresh,
@@ -433,19 +406,16 @@ class _ProductsViewState extends State<_ProductsView> {
               }, childCount: viewModel.products.length),
             ),
           ),
-
           SliverToBoxAdapter(child: buildLoadMore(viewModel)),
         ],
       ),
     );
   }
 
-  // HALAMAN PRODUK
   Widget buildProductPage(ProductViewModel viewModel) {
     return Column(
       children: [
         buildProductHeader(viewModel),
-
         Expanded(
           child: viewModel.isLoading
               ? const Center(child: CircularProgressIndicator(color: purple))
@@ -466,12 +436,12 @@ class _ProductsViewState extends State<_ProductsView> {
     final List<Widget> pages = [
       buildProductPage(viewModel),
       const CartScreen(embedded: true),
+      const HistoryScreen(),
       const ProfileScreen(),
     ];
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F6FC),
-
       appBar: AppBar(
         backgroundColor: purple,
         foregroundColor: Colors.white,
@@ -491,7 +461,6 @@ class _ProductsViewState extends State<_ProductsView> {
             )
           : null,
       body: IndexedStack(index: selectedIndex, children: pages),
-
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: selectedIndex,
         onTap: (index) {
@@ -513,13 +482,16 @@ class _ProductsViewState extends State<_ProductsView> {
             activeIcon: Icon(Icons.storefront),
             label: 'Produk',
           ),
-
           BottomNavigationBarItem(
             icon: Icon(Icons.shopping_cart_outlined),
             activeIcon: Icon(Icons.shopping_cart),
             label: 'Keranjang',
           ),
-
+          BottomNavigationBarItem(
+            icon: Icon(Icons.history),
+            activeIcon: Icon(Icons.history),
+            label: 'Riwayat',
+          ),
           BottomNavigationBarItem(
             icon: Icon(Icons.person_outline),
             activeIcon: Icon(Icons.person),
@@ -531,7 +503,6 @@ class _ProductsViewState extends State<_ProductsView> {
   }
 }
 
-// DIALOG FILTER HARGA
 class _PriceFilterDialog extends StatefulWidget {
   final double? minPrice;
   final double? maxPrice;
@@ -587,17 +558,20 @@ class _PriceFilterDialogState extends State<_PriceFilterDialog> {
       return;
     }
 
-    Navigator.pop(context, <String, double?>{
-      'min': double.tryParse(_minController.text.trim()),
-      'max': double.tryParse(_maxController.text.trim()),
-    });
+    final min = double.tryParse(_minController.text.trim());
+    final max = double.tryParse(_maxController.text.trim());
+
+    if (min != null && max != null && max < min) {
+      return;
+    }
+
+    Navigator.pop(context, <String, double?>{'min': min, 'max': max});
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Filter Harga'),
-
       content: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -614,9 +588,7 @@ class _PriceFilterDialogState extends State<_PriceFilterDialog> {
                   border: OutlineInputBorder(),
                 ),
               ),
-
               const SizedBox(height: 15),
-
               TextFormField(
                 controller: _maxController,
                 keyboardType: TextInputType.number,
@@ -626,7 +598,6 @@ class _PriceFilterDialogState extends State<_PriceFilterDialog> {
                   if (error != null) return error;
 
                   final min = double.tryParse(_minController.text.trim());
-
                   final max = double.tryParse(value?.trim() ?? '');
 
                   if (min != null && max != null && max < min) {
@@ -645,7 +616,6 @@ class _PriceFilterDialogState extends State<_PriceFilterDialog> {
           ),
         ),
       ),
-
       actions: [
         TextButton(
           onPressed: () {
@@ -653,14 +623,12 @@ class _PriceFilterDialogState extends State<_PriceFilterDialog> {
           },
           child: const Text('Reset'),
         ),
-
         TextButton(
           onPressed: () {
             Navigator.pop(context);
           },
           child: const Text('Batal'),
         ),
-
         ElevatedButton(onPressed: applyFilter, child: const Text('Terapkan')),
       ],
     );

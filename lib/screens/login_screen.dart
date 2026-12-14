@@ -24,7 +24,9 @@ class _LoginScreenState extends State<LoginScreen> {
     if (emailController.text.trim().isEmpty ||
         passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Email dan password wajib diisi')),
+        const SnackBar(
+          content: Text('Email dan password wajib diisi'),
+        ),
       );
       return;
     }
@@ -48,14 +50,18 @@ class _LoginScreenState extends State<LoginScreen> {
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const ProductsScreen()),
+        MaterialPageRoute(
+          builder: (context) => const ProductsScreen(),
+        ),
       );
     } catch (e) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          content: Text(
+            e.toString().replaceFirst('Exception: ', ''),
+          ),
           backgroundColor: Colors.red,
         ),
       );
@@ -69,7 +75,9 @@ class _LoginScreenState extends State<LoginScreen> {
   void openRegister() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => const RegisterScreen()),
+      MaterialPageRoute(
+        builder: (context) => const RegisterScreen(),
+      ),
     );
   }
 
@@ -106,9 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 25),
-
                 const Center(
                   child: Text(
                     'MOLA STORE',
@@ -119,39 +125,35 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 8),
-
                 const Center(
                   child: Text(
                     'Belanja mudah, nyaman, dan terpercaya',
-                    style: TextStyle(color: Colors.grey, fontSize: 13),
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 13,
+                    ),
                   ),
                 ),
-
                 const SizedBox(height: 40),
-
                 const Text(
                   'Selamat Datang!',
-                  style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 25,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-
                 const SizedBox(height: 8),
-
                 const Text(
                   'Silakan login untuk melanjutkan belanja.',
                   style: TextStyle(color: Colors.grey),
                 ),
-
                 const SizedBox(height: 25),
-
                 const Text(
                   'Email',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
-
                 const SizedBox(height: 10),
-
                 TextField(
                   controller: emailController,
                   keyboardType: TextInputType.emailAddress,
@@ -166,16 +168,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 20),
-
                 const Text(
                   'Password',
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),
-
                 const SizedBox(height: 10),
-
                 TextField(
                   controller: passwordController,
                   obscureText: !isPasswordVisible,
@@ -202,9 +200,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 30),
-
                 SizedBox(
                   width: double.infinity,
                   height: 55,
@@ -218,7 +214,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     child: isLoading
-                        ? const CircularProgressIndicator(color: Colors.white)
+                        ? const CircularProgressIndicator(
+                            color: Colors.white,
+                          )
                         : const Text(
                             'LOGIN',
                             style: TextStyle(
@@ -228,9 +226,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                   ),
                 ),
-
                 const SizedBox(height: 20),
-
                 Center(
                   child: Wrap(
                     alignment: WrapAlignment.center,

@@ -119,7 +119,7 @@ class ApiService {
 
   // DELETE AVATAR
   static Future<dynamic> deleteAvatar() async {
-    return await delete('/profile/avatar', withToken: true);
+    return delete('/profile/avatar', withToken: true);
   }
 
   // RESPONSE HANDLER

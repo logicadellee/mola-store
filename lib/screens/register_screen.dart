@@ -102,7 +102,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
+                  color: Colors.black.withValues(alpha: 0.12),
                   blurRadius: 15,
                   offset: const Offset(0, 5),
                 ),
@@ -173,7 +173,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         showPassword ? Icons.visibility_off : Icons.visibility,
                       ),
                       onPressed: () {
-                        setState(() => showPassword = !showPassword);
+                        setState(() {
+                          showPassword = !showPassword;
+                        });
                       },
                     ),
                     border: const OutlineInputBorder(),

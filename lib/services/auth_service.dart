@@ -11,7 +11,7 @@ class AuthService {
     required String password,
     required String passwordConfirmation,
   }) async {
-    return await ApiService.post('/register', {
+    return ApiService.post('/register', {
       'name': name,
       'email': email,
       'phone': phone,
@@ -30,7 +30,7 @@ class AuthService {
       'password': password,
     });
 
-    final token = response['data']['token'];
+    final token = response['data']?['token'];
 
     if (token == null || token.toString().isEmpty) {
       throw Exception('Token login tidak ditemukan');
@@ -62,6 +62,8 @@ class AuthService {
   // CEK STATUS LOGIN
   static Future<bool> isLoggedIn() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('token') != null;
+    final token = prefs.getString('token');
+
+    return token != null && token.isNotEmpty;
   }
 }

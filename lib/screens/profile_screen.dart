@@ -6,8 +6,8 @@ import 'package:image_picker/image_picker.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import 'edit_profile_screen.dart';
-import 'login_screen.dart';
 import 'history_screen.dart';
+import 'login_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -17,7 +17,10 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  static const Color purple = Color(0xFF7952D6);
+
   Map<String, dynamic>? profile;
+
   bool isLoading = true;
   bool isUploadingAvatar = false;
   bool isDeletingAvatar = false;
@@ -28,15 +31,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   final ImagePicker picker = ImagePicker();
 
-  static const Color purple = Color(0xFF7952D6);
-
   @override
   void initState() {
     super.initState();
     fetchProfile();
   }
 
-  // AMBIL DATA PROFIL
+  // MENGAMBIL DATA PROFIL
   Future<void> fetchProfile() async {
     if (mounted) {
       setState(() {
@@ -74,9 +75,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // AMBIL URL FOTO PROFIL
+  // MENGAMBIL URL FOTO PROFIL
   String? getAvatarUrl() {
-    final possibleKeys = [
+    const possibleKeys = [
       'avatar_url',
       'avatar',
       'profile_photo_url',
@@ -107,7 +108,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return null;
   }
 
-  // PILIH DAN UPLOAD FOTO
+  // MENGAMBIL NILAI DATA PROFIL
+  String getValue(String key) {
+    final value = profile?[key];
+
+    if (value == null || value.toString().isEmpty) {
+      return '-';
+    }
+
+    return value.toString();
+  }
+
+  // MEMILIH DAN MENGUNGGAH FOTO
   Future<void> pickAndUploadAvatar() async {
     try {
       final XFile? image = await picker.pickImage(
@@ -117,7 +129,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         maxHeight: 800,
       );
 
-      if (image == null) return;
+      if (image == null || !mounted) return;
 
       final bytes = await image.readAsBytes();
 
@@ -166,24 +178,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // HAPUS FOTO PROFIL
+  // MENGHAPUS FOTO PROFIL
   Future<void> deleteAvatar() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Hapus Foto Profil'),
         content: const Text('Apakah kamu yakin ingin menghapus foto profil?'),
         actions: [
           TextButton(
-            onPressed: () {
-              Navigator.pop(context, false);
-            },
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Batal'),
           ),
           ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context, true);
-            },
+            onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
@@ -246,29 +254,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
 
-    if (result == true) {
-      fetchProfile();
+    if (result == true && mounted) {
+      await fetchProfile();
     }
+  }
+
+  // MEMBUKA RIWAYAT AKTIVITAS
+  Future<void> openHistory() async {
+    if (isLoggingOut) return;
+
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(builder: (context) => const HistoryScreen()),
+    );
   }
 
   // LOGOUT
   Future<void> logout() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: const Text('Konfirmasi Logout'),
         content: const Text('Apakah kamu yakin ingin keluar dari akun ini?'),
         actions: [
           TextButton(
-            onPressed: () {
-              Navigator.pop(context, false);
-            },
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Batal'),
           ),
           ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context, true);
-            },
+            onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red,
               foregroundColor: Colors.white,
@@ -313,17 +327,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  // AMBIL NILAI PROFIL
-  String getValue(String key) {
-    final value = profile?[key];
-
-    if (value == null || value.toString().isEmpty) {
-      return '-';
-    }
-
-    return value.toString();
-  }
-
   // TAMPILAN FOTO PROFIL
   Widget buildAvatar() {
     final avatarUrl = getAvatarUrl();
@@ -341,7 +344,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       children: [
         CircleAvatar(
           radius: 52,
-          backgroundColor: purple.withValues(alpha: 0.1),
+          backgroundColor: purple.withValues(alpha: 0.12),
           backgroundImage: imageProvider,
           child: imageProvider == null
               ? const Icon(Icons.person, size: 58, color: purple)
@@ -398,10 +401,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  // TAMPILAN UTAMA
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F6FC),
+      appBar: AppBar(
+        title: const Text('Profil Saya'),
+        backgroundColor: const Color(0xFFF8F6FC),
+        foregroundColor: purple,
+        elevation: 0,
+      ),
       body: isLoading
           ? const Center(child: CircularProgressIndicator(color: purple))
           : errorMessage != null
@@ -563,17 +573,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                   ),
 
-                  const SizedBox(height: 25),
+                  const SizedBox(height: 10),
 
                   OutlinedButton.icon(
-                    onPressed: isLoggingOut
-                        ? null
-                        : () => Navigator.push<void>(
-                            context,
-                            MaterialPageRoute<void>(
-                              builder: (_) => const HistoryScreen(),
-                            ),
-                          ),
+                    onPressed: isLoggingOut ? null : openHistory,
                     icon: const Icon(Icons.history),
                     label: const Text('Riwayat Aktivitas'),
                     style: OutlinedButton.styleFrom(
@@ -584,7 +587,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
                   const SizedBox(height: 10),
 
-                  // TOMBOL LOGOUT
                   OutlinedButton.icon(
                     onPressed: isLoggingOut ? null : logout,
                     icon: isLoggingOut

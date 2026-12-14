@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../viewmodels/history_viewmodel.dart';
 import '../widgets/history_card.dart';
 import 'history_detail_screen.dart';
@@ -8,11 +7,15 @@ import 'history_detail_screen.dart';
 class HistoryScreen extends StatelessWidget {
   final bool embedded;
 
-  const HistoryScreen({super.key, this.embedded = false});
+  const HistoryScreen({
+    super.key,
+    this.embedded = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final existingViewModel = context.watch<HistoryViewModel?>();
+    final existingViewModel =
+        context.watch<HistoryViewModel?>();
 
     final content = _HistoryView(embedded: embedded);
 
@@ -30,7 +33,9 @@ class HistoryScreen extends StatelessWidget {
 class _HistoryView extends StatefulWidget {
   final bool embedded;
 
-  const _HistoryView({required this.embedded});
+  const _HistoryView({
+    required this.embedded,
+  });
 
   @override
   State<_HistoryView> createState() => _HistoryViewState();
@@ -39,7 +44,8 @@ class _HistoryView extends StatefulWidget {
 class _HistoryViewState extends State<_HistoryView> {
   static const Color purple = Color(0xFF7952D6);
 
-  final TextEditingController searchController = TextEditingController();
+  final TextEditingController searchController =
+      TextEditingController();
 
   @override
   void dispose() {
@@ -47,22 +53,20 @@ class _HistoryViewState extends State<_HistoryView> {
     super.dispose();
   }
 
-  // MEMBUKA DETAIL RIWAYAT
   void openDetail(int id) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => HistoryDetailScreen(historyId: id)),
+      MaterialPageRoute(
+        builder: (_) => HistoryDetailScreen(historyId: id),
+      ),
     );
   }
 
-  // RESET PENCARIAN DAN FILTER
   void resetFilters() {
     searchController.clear();
-
     context.read<HistoryViewModel>().resetFilters();
   }
 
-  // HEADER
   Widget buildHeader(HistoryViewModel viewModel) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
@@ -74,28 +78,36 @@ class _HistoryViewState extends State<_HistoryView> {
               children: [
                 const Text(
                   'Riwayat Aktivitas',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-
                 Text(
                   '${viewModel.totalHistories} riwayat',
-                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                  style: const TextStyle(
+                    color: Colors.grey,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
           ),
-
           IconButton(
             tooltip: 'Refresh riwayat',
-            onPressed: viewModel.isLoading ? null : viewModel.refresh,
-            icon: const Icon(Icons.refresh, color: purple),
+            onPressed: viewModel.isLoading
+                ? null
+                : viewModel.refresh,
+            icon: const Icon(
+              Icons.refresh,
+              color: purple,
+            ),
           ),
         ],
       ),
     );
   }
 
-  // SEARCH BAR
   Widget buildSearch(HistoryViewModel viewModel) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -104,8 +116,10 @@ class _HistoryViewState extends State<_HistoryView> {
         onChanged: viewModel.searchHistories,
         decoration: InputDecoration(
           hintText: 'Cari riwayat aktivitas...',
-          prefixIcon: const Icon(Icons.search, color: purple),
-
+          prefixIcon: const Icon(
+            Icons.search,
+            color: purple,
+          ),
           suffixIcon: viewModel.keyword.isNotEmpty
               ? IconButton(
                   onPressed: () {
@@ -115,12 +129,11 @@ class _HistoryViewState extends State<_HistoryView> {
                   icon: const Icon(Icons.close),
                 )
               : null,
-
           filled: true,
           fillColor: Colors.white,
-
-          contentPadding: const EdgeInsets.symmetric(vertical: 14),
-
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 14,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: BorderSide.none,
@@ -130,46 +143,42 @@ class _HistoryViewState extends State<_HistoryView> {
     );
   }
 
-  // FILTER AKTIVITAS
   Widget buildFilters(HistoryViewModel viewModel) {
     return SizedBox(
       height: 55,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        children:
-            <String?, String>{
-              null: 'Semua',
-              for (final activity in viewModel.activityFilters)
-                activity: activity,
-            }.entries.map((entry) {
-              final selected = viewModel.selectedFilter == entry.key;
+        children: <String?, String>{
+          null: 'Semua',
+          for (final activity in viewModel.activityFilters)
+            activity: activity,
+        }.entries.map((entry) {
+          final selected =
+              viewModel.selectedFilter == entry.key;
 
-              return Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: ChoiceChip(
-                  label: Text(entry.value),
-                  selected: selected,
-                  showCheckmark: false,
-                  selectedColor: purple,
-                  backgroundColor: Colors.white,
-
-                  labelStyle: TextStyle(
-                    color: selected ? Colors.white : purple,
-                    fontWeight: FontWeight.w600,
-                  ),
-
-                  onSelected: (_) {
-                    viewModel.selectFilter(entry.key);
-                  },
-                ),
-              );
-            }).toList(),
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              label: Text(entry.value),
+              selected: selected,
+              showCheckmark: false,
+              selectedColor: purple,
+              backgroundColor: Colors.white,
+              labelStyle: TextStyle(
+                color: selected ? Colors.white : purple,
+                fontWeight: FontWeight.w600,
+              ),
+              onSelected: (_) {
+                viewModel.selectFilter(entry.key);
+              },
+            ),
+          );
+        }).toList(),
       ),
     );
   }
 
-  // JUMLAH HASIL DAN SORTING
   Widget buildResultHeader(HistoryViewModel viewModel) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -179,24 +188,32 @@ class _HistoryViewState extends State<_HistoryView> {
             child: Text(
               '${viewModel.filteredHistories.length} '
               'riwayat ditemukan',
-              style: const TextStyle(color: Colors.grey, fontSize: 12),
+              style: const TextStyle(
+                color: Colors.grey,
+                fontSize: 12,
+              ),
             ),
           ),
-
           if (viewModel.hasFilter)
-            TextButton(onPressed: resetFilters, child: const Text('Reset')),
-
+            TextButton(
+              onPressed: resetFilters,
+              child: const Text('Reset'),
+            ),
           TextButton.icon(
             onPressed: viewModel.toggleSort,
-            icon: const Icon(Icons.swap_vert, size: 18),
-            label: Text(viewModel.newestFirst ? 'Terbaru' : 'Terlama'),
+            icon: const Icon(
+              Icons.swap_vert,
+              size: 18,
+            ),
+            label: Text(
+              viewModel.newestFirst ? 'Terbaru' : 'Terlama',
+            ),
           ),
         ],
       ),
     );
   }
 
-  // TAMPILAN ERROR
   Widget buildError(HistoryViewModel viewModel) {
     return Center(
       child: Padding(
@@ -204,24 +221,25 @@ class _HistoryViewState extends State<_HistoryView> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 60, color: Colors.red),
-
+            const Icon(
+              Icons.error_outline,
+              size: 60,
+              color: Colors.red,
+            ),
             const SizedBox(height: 14),
-
             const Text(
               'Gagal mengambil riwayat',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 17,
+              ),
             ),
-
             const SizedBox(height: 8),
-
             Text(
               viewModel.errorMessage ?? 'Terjadi kesalahan',
               textAlign: TextAlign.center,
             ),
-
             const SizedBox(height: 16),
-
             ElevatedButton.icon(
               onPressed: viewModel.refresh,
               icon: const Icon(Icons.refresh),
@@ -233,7 +251,6 @@ class _HistoryViewState extends State<_HistoryView> {
     );
   }
 
-  // TAMPILAN KOSONG
   Widget buildEmpty(HistoryViewModel viewModel) {
     final hasFilter = viewModel.hasFilter;
 
@@ -254,13 +271,13 @@ class _HistoryViewState extends State<_HistoryView> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          hasFilter ? Icons.search_off : Icons.history,
+                          hasFilter
+                              ? Icons.search_off
+                              : Icons.history,
                           size: 75,
                           color: Colors.grey,
                         ),
-
                         const SizedBox(height: 16),
-
                         Text(
                           hasFilter
                               ? 'Riwayat tidak ditemukan'
@@ -271,18 +288,17 @@ class _HistoryViewState extends State<_HistoryView> {
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-
                         const SizedBox(height: 8),
-
                         Text(
                           hasFilter
                               ? 'Coba kata kunci atau filter lain.'
                               : 'Riwayat aktivitas kamu '
-                                    'akan muncul di sini.',
+                                  'akan muncul di sini.',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.grey),
+                          style: const TextStyle(
+                            color: Colors.grey,
+                          ),
                         ),
-
                         if (hasFilter)
                           TextButton(
                             onPressed: resetFilters,
@@ -300,7 +316,6 @@ class _HistoryViewState extends State<_HistoryView> {
     );
   }
 
-  // DAFTAR RIWAYAT
   Widget buildHistoryList(HistoryViewModel viewModel) {
     final histories = viewModel.filteredHistories;
 
@@ -311,7 +326,6 @@ class _HistoryViewState extends State<_HistoryView> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         itemCount: histories.length,
-
         itemBuilder: (context, index) {
           final history = histories[index];
 
@@ -330,10 +344,13 @@ class _HistoryViewState extends State<_HistoryView> {
     );
   }
 
-  // MENENTUKAN TAMPILAN
   Widget buildContent(HistoryViewModel viewModel) {
     if (viewModel.isLoading) {
-      return const Center(child: CircularProgressIndicator(color: purple));
+      return const Center(
+        child: CircularProgressIndicator(
+          color: purple,
+        ),
+      );
     }
 
     if (viewModel.errorMessage != null) {
@@ -356,16 +373,13 @@ class _HistoryViewState extends State<_HistoryView> {
       child: Column(
         children: [
           buildHeader(viewModel),
-
           buildSearch(viewModel),
-
           const SizedBox(height: 6),
-
           buildFilters(viewModel),
-
           buildResultHeader(viewModel),
-
-          Expanded(child: buildContent(viewModel)),
+          Expanded(
+            child: buildContent(viewModel),
+          ),
         ],
       ),
     );
