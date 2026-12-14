@@ -1,7 +1,9 @@
+import 'package:image_picker/image_picker.dart';
+
 import 'api_service.dart';
 
 class ProductService {
-  // 1. GET ALL PRODUCTS
+  // GET ALL PRODUCTS
   static Future<dynamic> getProducts({
     int page = 1,
     String? search,
@@ -32,15 +34,15 @@ class ProductService {
       queryParameters: queryParameters,
     ).toString();
 
-    return await ApiService.get(endpoint);
+    return ApiService.get(endpoint);
   }
 
-  // 2. GET PRODUCT DETAIL
-  static Future<dynamic> getProductDetail(int productId) async {
-    return await ApiService.get('/products/$productId');
+  // GET PRODUCT DETAIL
+  static Future<dynamic> getProductDetail(int productId) {
+    return ApiService.get('/products/$productId');
   }
 
-  // 3. SEARCH PRODUCTS
+  // SEARCH PRODUCT
   static Future<dynamic> searchProducts(String keyword) async {
     final value = keyword.trim();
 
@@ -53,15 +55,15 @@ class ProductService {
       queryParameters: {'keyword': value},
     ).toString();
 
-    return await ApiService.get(endpoint);
+    return ApiService.get(endpoint);
   }
 
-  // 4. GET PRODUCTS BY CATEGORY
-  static Future<dynamic> getProductsByCategory(int categoryId) async {
-    return await ApiService.get('/products/category/$categoryId');
+  // FILTER CATEGORY
+  static Future<dynamic> getProductsByCategory(int categoryId) {
+    return ApiService.get('/products/category/$categoryId');
   }
 
-  // 5. CREATE PRODUCT
+  // CREATE PRODUCT
   static Future<dynamic> createProduct({
     required int categoryId,
     required String name,
@@ -72,8 +74,9 @@ class ProductService {
     required int stock,
     required double weight,
     bool isActive = true,
+    XFile? image,
   }) async {
-    return await ApiService.post('/products', {
+    final data = <String, dynamic>{
       'category_id': categoryId,
       'name': name,
       'slug': slug,
@@ -83,19 +86,41 @@ class ProductService {
       'stock': stock,
       'weight': weight,
       'is_active': isActive,
-    }, withToken: true);
+    };
+
+    if (image != null) {
+      return ApiService.multipart(
+        '/products',
+        data: data,
+        image: image,
+        withToken: true,
+      );
+    }
+
+    return ApiService.post('/products', data, withToken: true);
   }
 
-  // 6. UPDATE PRODUCT
+  // UPDATE PRODUCT
   static Future<dynamic> updateProduct({
     required int productId,
     required Map<String, dynamic> data,
+    XFile? image,
   }) async {
-    return await ApiService.put('/products/$productId', data, withToken: true);
+    if (image != null) {
+      return ApiService.multipart(
+        '/products/$productId',
+        data: data,
+        image: image,
+        withToken: true,
+        isUpdate: true,
+      );
+    }
+
+    return ApiService.put('/products/$productId', data, withToken: true);
   }
 
-  // 7. DELETE PRODUCT
-  static Future<dynamic> deleteProduct(int productId) async {
-    return await ApiService.delete('/products/$productId', withToken: true);
+  // DELETE PRODUCT
+  static Future<dynamic> deleteProduct(int productId) {
+    return ApiService.delete('/products/$productId', withToken: true);
   }
 }

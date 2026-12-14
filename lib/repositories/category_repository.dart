@@ -1,8 +1,9 @@
+import 'package:image_picker/image_picker.dart';
+
 import '../models/category_model.dart';
 import '../services/category_service.dart';
 
 class CategoryRepository {
-  // MENGAMBIL SELURUH KATEGORI
   Future<List<CategoryModel>> getCategories() async {
     final categories = <CategoryModel>[];
     final categoryIds = <int>{};
@@ -14,6 +15,7 @@ class CategoryRepository {
       final response = await CategoryService.getCategories(page: page);
 
       dynamic data = response;
+
       final metadata = <String, dynamic>{};
 
       if (response is Map) {
@@ -71,7 +73,6 @@ class CategoryRepository {
     return categories;
   }
 
-  // MENGAMBIL DETAIL KATEGORI
   Future<CategoryModel> getCategoryDetail(int categoryId) async {
     final response = await CategoryService.getCategoryDetail(categoryId);
 
@@ -90,5 +91,21 @@ class CategoryRepository {
     }
 
     return CategoryModel.fromJson(Map<String, dynamic>.from(data));
+  }
+
+  Future<void> createCategory(CategoryModel category, {XFile? image}) async {
+    await CategoryService.createCategory(category.toJson(), image: image);
+  }
+
+  Future<void> updateCategory(CategoryModel category, {XFile? image}) async {
+    await CategoryService.updateCategory(
+      category.id,
+      category.toJson(),
+      image: image,
+    );
+  }
+
+  Future<void> deleteCategory(int categoryId) async {
+    await CategoryService.deleteCategory(categoryId);
   }
 }
