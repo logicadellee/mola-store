@@ -66,29 +66,25 @@ class CartItemModel {
       ),
       quantity: quantity,
       stock: _parseInt(product['stock'] ?? json['stock']),
-      imageUrl: _parseImage(
-        product['image_url'] ??
-            product['image'] ??
-            product['photo'] ??
-            json['image_url'],
-      ),
+      imageUrl:
+          normalizeImageUrl(product['image_url']) ??
+          normalizeImageUrl(product['image']) ??
+          normalizeImageUrl(product['photo']) ??
+          normalizeImageUrl(json['image_url']) ??
+          normalizeImageUrl(json['image']),
     );
   }
 
-  // Menghitung subtotal satu item.
   double? get subtotal => price == null ? null : price! * quantity;
 
-  // Mengecek apakah jumlah dapat ditambah.
   bool get canIncrease => stock == null || quantity < stock!;
 
-  // Mengecek apakah jumlah dapat dikurangi.
   bool get canDecrease => quantity > 1;
 
   String get formattedPrice => formatRupiah(price);
 
   String get formattedSubtotal => formatRupiah(subtotal);
 
-  // Melengkapi informasi dari detail produk.
   CartItemModel copyWith({
     String? name,
     double? price,
@@ -121,12 +117,14 @@ class CartItemModel {
     return result;
   }
 
-  static String? _parseImage(dynamic value) {
+  static String? normalizeImageUrl(dynamic value) {
     if (value == null) return null;
 
     final image = value.toString().trim();
 
-    if (image.isEmpty) return null;
+    if (image.isEmpty || image.toLowerCase() == 'null') {
+      return null;
+    }
 
     if (image.startsWith('http://') || image.startsWith('https://')) {
       return image;
@@ -134,7 +132,11 @@ class CartItemModel {
 
     const baseUrl = 'https://mola.forloop.my.id';
 
-    if (image.startsWith('/')) {
+    if (image.startsWith('//')) {
+      return 'https:$image';
+    }
+
+    if (image.startsWith('/storage/')) {
       return '$baseUrl$image';
     }
 
@@ -142,11 +144,19 @@ class CartItemModel {
       return '$baseUrl/$image';
     }
 
+    if (image.startsWith('public/')) {
+      return '$baseUrl/storage/${image.substring(7)}';
+    }
+
+    if (image.startsWith('/')) {
+      return '$baseUrl$image';
+    }
+
     return '$baseUrl/storage/$image';
   }
 
   static String formatRupiah(double? value) {
-    if (value == null) {
+    if (value == null || !value.isFinite) {
       return 'Harga tidak tersedia';
     }
 
