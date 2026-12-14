@@ -4,7 +4,6 @@ import '../services/cart_service.dart';
 import '../services/product_service.dart';
 
 class CartRepository {
-  // Mengambil seluruh isi keranjang.
   Future<CartModel> getCart() async {
     final response = await CartService.getCart();
 
@@ -19,9 +18,11 @@ class CartRepository {
     return CartModel(items: items);
   }
 
-  // Melengkapi informasi produk jika diperlukan.
   Future<CartItemModel> _completeProductData(CartItemModel item) async {
-    if (item.price != null && item.stock != null && item.name != 'Produk') {
+    if (item.price != null &&
+        item.stock != null &&
+        item.name != 'Produk' &&
+        item.imageUrl != null) {
       return item;
     }
 
@@ -52,24 +53,26 @@ class CartRepository {
 
       final stock = int.tryParse('${product['stock'] ?? ''}');
 
+      final imageUrl =
+          CartItemModel.normalizeImageUrl(product['image_url']) ??
+          CartItemModel.normalizeImageUrl(product['image']) ??
+          CartItemModel.normalizeImageUrl(product['photo']);
+
       return item.copyWith(
         name: product['name']?.toString(),
         price: item.price ?? price,
         stock: item.stock ?? stock,
+        imageUrl: imageUrl ?? item.imageUrl,
       );
     } catch (_) {
-      // Data keranjang tetap dapat ditampilkan
-      // jika detail produk gagal dimuat.
       return item;
     }
   }
 
-  // Menambahkan produk.
   Future<void> addToCart({required int productId, int quantity = 1}) async {
     await CartService.addToCart(productId: productId, quantity: quantity);
   }
 
-  // Mengubah jumlah produk.
   Future<void> updateQuantity({
     required int cartItemId,
     required int quantity,
@@ -77,12 +80,10 @@ class CartRepository {
     await CartService.updateCart(cartItemId: cartItemId, quantity: quantity);
   }
 
-  // Menghapus satu item.
   Future<void> removeItem(int cartItemId) async {
     await CartService.removeFromCart(cartItemId);
   }
 
-  // Mengosongkan keranjang.
   Future<void> clearCart() async {
     await CartService.clearCart();
   }

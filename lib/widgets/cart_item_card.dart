@@ -83,6 +83,8 @@ class CartItemCard extends StatelessWidget {
 
     return Image.asset(
       path,
+      width: 69,
+      height: 69,
       fit: BoxFit.contain,
       errorBuilder: (context, error, stackTrace) {
         return buildPlaceholder();
@@ -91,6 +93,8 @@ class CartItemCard extends StatelessWidget {
   }
 
   Widget buildImage() {
+    final imageUrl = item.imageUrl;
+
     return Container(
       width: 85,
       height: 85,
@@ -99,11 +103,31 @@ class CartItemCard extends StatelessWidget {
         color: const Color(0xFFF1EDF8),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: item.imageUrl == null
+      child: imageUrl == null || imageUrl.isEmpty
           ? buildLocalImage()
           : Image.network(
-              item.imageUrl!,
+              imageUrl,
+              key: ValueKey(imageUrl),
+              width: 69,
+              height: 69,
               fit: BoxFit.contain,
+              webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+              loadingBuilder: (context, child, progress) {
+                if (progress == null) {
+                  return child;
+                }
+
+                return const Center(
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: purple,
+                    ),
+                  ),
+                );
+              },
               errorBuilder: (context, error, stackTrace) {
                 return buildLocalImage();
               },
@@ -131,6 +155,47 @@ class CartItemCard extends StatelessWidget {
     );
   }
 
+  Widget buildQuantityControls() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        buildQuantityButton(
+          icon: Icons.remove,
+          onPressed: isBusy || !item.canDecrease ? null : onDecrease,
+        ),
+        SizedBox(
+          width: 42,
+          child: Text(
+            '${item.quantity}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+          ),
+        ),
+        buildQuantityButton(
+          icon: Icons.add,
+          onPressed: isBusy || !item.canIncrease ? null : onIncrease,
+        ),
+      ],
+    );
+  }
+
+  Widget buildSubtotal() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        const Text(
+          'Subtotal',
+          style: TextStyle(fontSize: 12, color: Colors.grey),
+        ),
+        Text(
+          item.formattedSubtotal,
+          textAlign: TextAlign.end,
+          style: const TextStyle(fontWeight: FontWeight.bold, color: purple),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -146,9 +211,7 @@ class CartItemCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 buildImage(),
-
                 const SizedBox(width: 12),
-
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,9 +225,7 @@ class CartItemCard extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
                       const SizedBox(height: 6),
-
                       Text(
                         item.formattedPrice,
                         style: const TextStyle(
@@ -172,9 +233,7 @@ class CartItemCard extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
                       const SizedBox(height: 5),
-
                       Text(
                         item.stock == null
                             ? 'Stok belum tersedia'
@@ -187,7 +246,6 @@ class CartItemCard extends StatelessWidget {
                     ],
                   ),
                 ),
-
                 IconButton(
                   tooltip: 'Hapus produk',
                   onPressed: isBusy ? null : onRemove,
@@ -195,58 +253,32 @@ class CartItemCard extends StatelessWidget {
                 ),
               ],
             ),
-
             const SizedBox(height: 14),
-
-            Row(
-              children: [
-                buildQuantityButton(
-                  icon: Icons.remove,
-                  onPressed: isBusy || !item.canDecrease ? null : onDecrease,
-                ),
-
-                SizedBox(
-                  width: 36,
-                  child: Text(
-                    '${item.quantity}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                ),
-
-                buildQuantityButton(
-                  icon: Icons.add,
-                  onPressed: isBusy || !item.canIncrease ? null : onIncrease,
-                ),
-
-                const SizedBox(width: 12),
-
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
+            LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth < 250) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text(
-                        'Subtotal',
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: buildQuantityControls(),
                       ),
-
-                      Text(
-                        item.formattedSubtotal,
-                        textAlign: TextAlign.end,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: purple,
-                        ),
-                      ),
+                      const SizedBox(height: 10),
+                      buildSubtotal(),
                     ],
-                  ),
-                ),
-              ],
-            ),
+                  );
+                }
 
+                return Row(
+                  children: [
+                    buildQuantityControls(),
+                    const SizedBox(width: 12),
+                    Expanded(child: buildSubtotal()),
+                  ],
+                );
+              },
+            ),
             if (item.stock != null && item.quantity > item.stock!)
               const Padding(
                 padding: EdgeInsets.only(top: 10),
