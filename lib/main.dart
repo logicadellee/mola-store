@@ -1,9 +1,22 @@
 import 'package:flutter/material.dart';
-import 'screens/login_screen.dart';
+import 'package:provider/provider.dart';
+
+import 'screens/splash_screen.dart';
+import 'viewmodels/auth_viewmodel.dart';
+import 'viewmodels/profile_viewmodel.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const MolaStoreApp());
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AuthViewModel()),
+        ChangeNotifierProvider(create: (_) => ProfileViewModel()),
+      ],
+      child: const MolaStoreApp(),
+    ),
+  );
 }
 
 class MolaStoreApp extends StatelessWidget {
@@ -19,7 +32,7 @@ class MolaStoreApp extends StatelessWidget {
         colorSchemeSeed: const Color(0xFF7952D6),
         fontFamily: 'Roboto',
       ),
-      home: const LoginScreen(),
+      home: const SplashScreen(),
     );
   }
 }

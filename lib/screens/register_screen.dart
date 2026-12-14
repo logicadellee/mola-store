@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../services/auth_service.dart';
+import '../viewmodels/auth_viewmodel.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -16,7 +17,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final passwordController = TextEditingController();
   final confirmPasswordController = TextEditingController();
 
-  bool isLoading = false;
   bool showPassword = false;
   bool showConfirmPassword = false;
 
@@ -39,33 +39,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return;
     }
 
-    setState(() => isLoading = true);
+    final auth = context.read<AuthViewModel>();
 
-    try {
-      await AuthService.register(
-        name: nameController.text.trim(),
-        email: emailController.text.trim(),
-        phone: phoneController.text.trim(),
-        password: passwordController.text,
-        passwordConfirmation: confirmPasswordController.text,
-      );
+    final success = await auth.register(
+      name: nameController.text.trim(),
+      email: emailController.text.trim(),
+      phone: phoneController.text.trim(),
+      password: passwordController.text,
+      passwordConfirmation: confirmPasswordController.text,
+    );
 
-      if (!mounted) return;
+    if (!mounted) return;
 
+    if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Registrasi berhasil! Silakan login.')),
+        const SnackBar(
+          content: Text('Registrasi berhasil! Silakan login.'),
+          backgroundColor: Colors.green,
+        ),
       );
 
       Navigator.pop(context);
-    } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Registrasi gagal: $e')));
-    } finally {
-      if (mounted) {
-        setState(() => isLoading = false);
-      }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(auth.errorMessage ?? 'Registrasi gagal'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -82,6 +83,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     const purple = Color(0xFF6C4AB6);
+
+    final isLoading = context.watch<AuthViewModel>().isLoading;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F5FC),
@@ -129,7 +132,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   style: TextStyle(color: Colors.grey),
                 ),
                 const SizedBox(height: 25),
-
                 TextField(
                   controller: nameController,
                   decoration: const InputDecoration(
@@ -139,7 +141,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 15),
-
                 TextField(
                   controller: emailController,
                   keyboardType: TextInputType.emailAddress,
@@ -150,7 +151,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 15),
-
                 TextField(
                   controller: phoneController,
                   keyboardType: TextInputType.phone,
@@ -161,7 +161,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 15),
-
                 TextField(
                   controller: passwordController,
                   obscureText: !showPassword,
@@ -182,7 +181,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 15),
-
                 TextField(
                   controller: confirmPasswordController,
                   obscureText: !showConfirmPassword,
@@ -205,7 +203,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
                 const SizedBox(height: 25),
-
                 ElevatedButton(
                   onPressed: isLoading ? null : register,
                   style: ElevatedButton.styleFrom(

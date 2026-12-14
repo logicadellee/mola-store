@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../services/auth_service.dart';
+import '../viewmodels/auth_viewmodel.dart';
 import 'register_screen.dart';
 import 'products_screen.dart';
 
@@ -15,7 +16,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
-  bool isLoading = false;
   bool isPasswordVisible = false;
 
   static const Color purple = Color(0xFF7952D6);
@@ -24,60 +24,46 @@ class _LoginScreenState extends State<LoginScreen> {
     if (emailController.text.trim().isEmpty ||
         passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Email dan password wajib diisi'),
-        ),
+        const SnackBar(content: Text('Email dan password wajib diisi')),
       );
       return;
     }
 
-    setState(() => isLoading = true);
+    final auth = context.read<AuthViewModel>();
 
-    try {
-      final result = await AuthService.login(
-        email: emailController.text.trim(),
-        password: passwordController.text,
-      );
+    final success = await auth.login(
+      email: emailController.text.trim(),
+      password: passwordController.text,
+    );
 
-      if (!mounted) return;
+    if (!mounted) return;
 
+    if (success) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result['message'] ?? 'Login berhasil'),
+        const SnackBar(
+          content: Text('Login berhasil'),
           backgroundColor: Colors.green,
         ),
       );
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (context) => const ProductsScreen(),
-        ),
+        MaterialPageRoute(builder: (_) => const ProductsScreen()),
       );
-    } catch (e) {
-      if (!mounted) return;
-
+    } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            e.toString().replaceFirst('Exception: ', ''),
-          ),
+          content: Text(auth.errorMessage ?? 'Login gagal'),
           backgroundColor: Colors.red,
         ),
       );
-    } finally {
-      if (mounted) {
-        setState(() => isLoading = false);
-      }
     }
   }
 
   void openRegister() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const RegisterScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const RegisterScreen()),
     );
   }
 
@@ -90,6 +76,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = context.watch<AuthViewModel>().isLoading;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF8F6FC),
       body: SafeArea(
@@ -129,19 +117,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 const Center(
                   child: Text(
                     'Belanja mudah, nyaman, dan terpercaya',
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 13,
-                    ),
+                    style: TextStyle(color: Colors.grey, fontSize: 13),
                   ),
                 ),
                 const SizedBox(height: 40),
                 const Text(
                   'Selamat Datang!',
-                  style: TextStyle(
-                    fontSize: 25,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 const Text(
@@ -214,9 +196,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                     child: isLoading
-                        ? const CircularProgressIndicator(
-                            color: Colors.white,
-                          )
+                        ? const CircularProgressIndicator(color: Colors.white)
                         : const Text(
                             'LOGIN',
                             style: TextStyle(
@@ -236,7 +216,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: TextStyle(color: Colors.grey),
                       ),
                       GestureDetector(
-                        onTap: openRegister,
+                        onTap: isLoading ? null : openRegister,
                         child: const Text(
                           'Daftar sekarang!',
                           style: TextStyle(
