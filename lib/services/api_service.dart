@@ -8,9 +8,9 @@ import 'package:mime/mime.dart';
 
 class ApiService {
   static const String baseUrl = 'https://mola.forloop.my.id/api';
+
   static const String apiKey = 'moL@-2026';
 
-  // HEADER API
   static Future<Map<String, String>> headers({bool withToken = false}) async {
     final result = <String, String>{
       'Accept': 'application/json',
@@ -20,6 +20,7 @@ class ApiService {
 
     if (withToken) {
       final prefs = await SharedPreferences.getInstance();
+
       final token = prefs.getString('token');
 
       if (token != null && token.isNotEmpty) {
@@ -30,7 +31,6 @@ class ApiService {
     return result;
   }
 
-  // GET
   static Future<dynamic> get(String endpoint, {bool withToken = false}) async {
     final response = await http.get(
       Uri.parse('$baseUrl$endpoint'),
@@ -40,7 +40,6 @@ class ApiService {
     return _handleResponse(response);
   }
 
-  // POST
   static Future<dynamic> post(
     String endpoint,
     Map<String, dynamic> data, {
@@ -55,7 +54,6 @@ class ApiService {
     return _handleResponse(response);
   }
 
-  // PUT
   static Future<dynamic> put(
     String endpoint,
     Map<String, dynamic> data, {
@@ -70,7 +68,6 @@ class ApiService {
     return _handleResponse(response);
   }
 
-  // DELETE
   static Future<dynamic> delete(
     String endpoint, {
     bool withToken = false,
@@ -83,51 +80,95 @@ class ApiService {
     return _handleResponse(response);
   }
 
-  // UPLOAD AVATAR
-  static Future<dynamic> uploadAvatar(XFile image) async {
+  // MULTIPART UNTUK UPLOAD GAMBAR
+  static Future<dynamic> multipart(
+    String endpoint, {
+    Map<String, dynamic> data = const {},
+    required XFile image,
+    String fileField = 'image',
+    bool withToken = true,
+    bool isUpdate = false,
+  }) async {
     final request = http.MultipartRequest(
       'POST',
-      Uri.parse('$baseUrl/profile/avatar'),
+      Uri.parse('$baseUrl$endpoint'),
     );
 
-    final requestHeaders = await headers(withToken: true);
+    final requestHeaders = await headers(withToken: withToken);
 
-    request.headers.addAll({
-      'Accept': 'application/json',
-      'api-key': apiKey,
-      if (requestHeaders['Authorization'] != null)
-        'Authorization': requestHeaders['Authorization']!,
+    requestHeaders.remove('Content-Type');
+
+    if (withToken && !requestHeaders.containsKey('Authorization')) {
+      throw Exception('Silakan login kembali');
+    }
+
+    request.headers.addAll(requestHeaders);
+
+    data.forEach((key, value) {
+      if (value != null) {
+        request.fields[key] = value is bool
+            ? (value ? '1' : '0')
+            : value.toString();
+      }
     });
 
-    final mimeType = lookupMimeType(image.name) ?? 'image/jpeg';
+    if (isUpdate) {
+      request.fields['_method'] = 'PUT';
+    }
+
+    final bytes = await image.readAsBytes();
+
+    final mimeType =
+        lookupMimeType(image.name, headerBytes: bytes) ??
+        'application/octet-stream';
+
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+    if (!allowedTypes.contains(mimeType)) {
+      throw Exception('Gunakan gambar JPG, JPEG, PNG, atau WEBP');
+    }
+
     final mimeParts = mimeType.split('/');
 
     request.files.add(
       http.MultipartFile.fromBytes(
-        'avatar',
-        await image.readAsBytes(),
+        fileField,
+        bytes,
         filename: image.name,
         contentType: MediaType(mimeParts[0], mimeParts[1]),
       ),
     );
 
     final streamedResponse = await request.send();
+
     final response = await http.Response.fromStream(streamedResponse);
 
     return _handleResponse(response);
   }
 
-  // DELETE AVATAR
-  static Future<dynamic> deleteAvatar() async {
+  // AVATAR MILIK BAGIAN ELLA
+  static Future<dynamic> uploadAvatar(XFile image) async {
+    if (await image.length() > 2 * 1024 * 1024) {
+      throw Exception('Ukuran avatar maksimal 2 MB');
+    }
+
+    return multipart(
+      '/profile/avatar',
+      image: image,
+      fileField: 'avatar',
+      withToken: true,
+    );
+  }
+
+  static Future<dynamic> deleteAvatar() {
     return delete('/profile/avatar', withToken: true);
   }
 
-  // RESPONSE HANDLER
   static dynamic _handleResponse(http.Response response) {
+    final success = response.statusCode >= 200 && response.statusCode < 300;
+
     if (response.body.isEmpty) {
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        return {};
-      }
+      if (success) return {};
 
       throw Exception('Terjadi kesalahan: ${response.statusCode}');
     }
@@ -137,10 +178,13 @@ class ApiService {
     try {
       body = jsonDecode(response.body);
     } catch (_) {
-      throw Exception('Respons server bukan JSON yang valid');
+      throw Exception(
+        'Respons server bukan JSON yang valid '
+        '(${response.statusCode})',
+      );
     }
 
-    if (response.statusCode >= 200 && response.statusCode < 300) {
+    if (success && !(body is Map && body['success'] == false)) {
       return body;
     }
 

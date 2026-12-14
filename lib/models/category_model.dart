@@ -4,6 +4,7 @@ class CategoryModel {
   final String slug;
   final String description;
   final bool isActive;
+  final String? imageUrl;
 
   const CategoryModel({
     required this.id,
@@ -11,9 +12,9 @@ class CategoryModel {
     required this.slug,
     required this.description,
     required this.isActive,
+    this.imageUrl,
   });
 
-  // MENGUBAH JSON API MENJADI OBJECT CATEGORY
   factory CategoryModel.fromJson(Map<String, dynamic> json) {
     final id = int.tryParse('${json['id'] ?? json['category_id'] ?? ''}');
 
@@ -27,10 +28,10 @@ class CategoryModel {
       slug: json['slug']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
       isActive: _parseBool(json['is_active']),
+      imageUrl: _parseImage(json['image_url'] ?? json['image']),
     );
   }
 
-  // KONVERSI STATUS AKTIF
   static bool _parseBool(dynamic value) {
     if (value == null) return true;
 
@@ -40,7 +41,28 @@ class CategoryModel {
         value.toString() == '1';
   }
 
-  // MENGUBAH OBJECT CATEGORY MENJADI JSON
+  static String? _parseImage(dynamic value) {
+    if (value is! String || value.trim().isEmpty) {
+      return null;
+    }
+
+    final image = value.trim();
+
+    if (image.startsWith('https://') || image.startsWith('http://')) {
+      return image;
+    }
+
+    if (image.startsWith('/')) {
+      return 'https://mola.forloop.my.id$image';
+    }
+
+    if (image.startsWith('storage/')) {
+      return 'https://mola.forloop.my.id/$image';
+    }
+
+    return 'https://mola.forloop.my.id/storage/$image';
+  }
+
   Map<String, dynamic> toJson() {
     return {
       'name': name,

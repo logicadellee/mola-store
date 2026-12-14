@@ -1,7 +1,8 @@
+import 'package:image_picker/image_picker.dart';
+
 import '../models/product_model.dart';
 import '../services/product_service.dart';
 
-// MODEL HASIL PAGINATION PRODUK
 class ProductPage {
   final List<ProductModel> products;
   final int currentPage;
@@ -17,7 +18,6 @@ class ProductPage {
 }
 
 class ProductRepository {
-  // 1. MENGAMBIL DAFTAR PRODUK
   Future<ProductPage> getProducts({
     int page = 1,
     String? search,
@@ -36,7 +36,6 @@ class ProductRepository {
     return _parseProductPage(response, requestedPage: page);
   }
 
-  // 2. MENGAMBIL DETAIL PRODUK
   Future<ProductModel> getProductDetail(int productId) async {
     final response = await ProductService.getProductDetail(productId);
 
@@ -57,22 +56,19 @@ class ProductRepository {
     return ProductModel.fromJson(Map<String, dynamic>.from(data));
   }
 
-  // 3. MENCARI PRODUK
   Future<ProductPage> searchProducts(String keyword) async {
     final response = await ProductService.searchProducts(keyword);
 
     return _parseProductPage(response);
   }
 
-  // 4. FILTER PRODUK BERDASARKAN KATEGORI
   Future<ProductPage> getProductsByCategory(int categoryId) async {
     final response = await ProductService.getProductsByCategory(categoryId);
 
     return _parseProductPage(response);
   }
 
-  // 5. MENAMBAHKAN PRODUK
-  Future<void> createProduct(ProductModel product) async {
+  Future<void> createProduct(ProductModel product, {XFile? image}) async {
     await ProductService.createProduct(
       categoryId: product.categoryId,
       name: product.name,
@@ -83,23 +79,22 @@ class ProductRepository {
       stock: product.stock,
       weight: product.weight,
       isActive: product.isActive,
+      image: image,
     );
   }
 
-  // 6. MENGUBAH PRODUK
-  Future<void> updateProduct(ProductModel product) async {
+  Future<void> updateProduct(ProductModel product, {XFile? image}) async {
     await ProductService.updateProduct(
       productId: product.id,
       data: product.toJson(),
+      image: image,
     );
   }
 
-  // 7. MENGHAPUS PRODUK
   Future<void> deleteProduct(int productId) async {
     await ProductService.deleteProduct(productId);
   }
 
-  // MENGUBAH RESPONSE API MENJADI PRODUCT PAGE
   ProductPage _parseProductPage(dynamic response, {int requestedPage = 1}) {
     dynamic data = response;
 

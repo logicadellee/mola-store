@@ -95,6 +95,7 @@ class ProductImage extends StatelessWidget {
     );
   }
 
+  // MENAMPILKAN GAMBAR DARI API
   @override
   Widget build(BuildContext context) {
     final imageUrl = product.imageUrl;
@@ -105,12 +106,19 @@ class ProductImage extends StatelessWidget {
 
     return Image.network(
       imageUrl,
+      key: ValueKey(imageUrl),
       width: double.infinity,
       height: double.infinity,
       fit: fit,
+
+      // MENGATASI MASALAH GAMBAR PADA FLUTTER WEB
+      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+
       errorBuilder: (context, error, stackTrace) {
+        debugPrint('Gagal memuat gambar produk: $error');
         return buildLocalImage();
       },
+
       loadingBuilder: (context, child, progress) {
         if (progress == null) {
           return child;
